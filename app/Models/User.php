@@ -43,4 +43,13 @@ public function isAdmin(): bool
             'password' => 'hashed',
         ];
     }
+public function ownsApplication(\App\Models\Application $application): bool
+{
+    return $application->is_free
+        || $this->purchases()
+            ->where('application_id', $application->id)
+            ->where('status', 'paid')
+            ->exists();
+}
 }   
+

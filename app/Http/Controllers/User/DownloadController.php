@@ -1,0 +1,33 @@
+<?php
+
+namespace App\Http\Controllers\User;
+
+use App\Http\Controllers\Controller;
+use App\Models\Application;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+
+class DownloadController extends Controller
+{
+    public function __invoke(Request $request, Application $application)
+    {
+        abort_unless($application->status === 'published', 404);
+        abort_unless(
+            $request->user()->ownsApplication($application),
+            403,
+            'Kamu belum membeli aplikasi ini.'
+        );
+
+        if (! $application->file_path || ! Storage::disk('local')->exists($application->file_path)) {
+            return back()->with('error', 'File aplikasi belum tersedia.');
+        }
+
+        $application->increment('downloads_count');
+
+        $ext = pathinfo($application->file_path, PATHINFO_EXTENSION);
+        $filename = Str::slug($application->name) . '-v' . $application->version . ($ext ? ".{$ext}" : '');
+
+        return Storage::disk('local')->download($application->file_path, $filename);
+    }
+}

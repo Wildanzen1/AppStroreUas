@@ -47,16 +47,32 @@ class ApplicationController extends Controller
     }
 
     public function show(Application $application)
-    {
-        abort_unless(
-            $application->status === 'published',
-            404
-        );
+{
+    abort_unless($application->status === 'published', 404);
 
-        $application->load('category', 'reviews.user');
+    $application->load('category', 'reviews.user');
 
-        return view('applications.show', compact(
-            'application'
-        ));
+    $user = auth()->user();
+    $owned = false;
+    $pending = null;
+    $myReview = null;
+
+    if ($user && $user->role === 'user') {
+        $owned = $user->ownsApplication($application);
+
+        if (! $application->is_free) {
+            $pending = $user->purchases()
+                ->where('application_id', $application->id)
+                ->where('status', 'pending')
+                ->latest()
+                ->first();
+        }
+
+        $myReview = $application->reviews->firstWhere('user_id', $user->id);
     }
+
+    return view('applications.show', compact(
+        'application', 'owned', 'pending', 'myReview'
+    ));
+}
 }

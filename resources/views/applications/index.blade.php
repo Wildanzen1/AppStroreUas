@@ -1,4 +1,3 @@
-
 <x-store-layout title="Marketplace Aplikasi">
 
     <div class="min-h-screen bg-slate-50">
@@ -36,7 +35,8 @@
                     </p>
 
                     {{-- SEARCH --}}
-                    <form action="{{ route('applications.index') }}" method="GET"
+                    {{-- BARU (1): tambah id="market-search" --}}
+                    <form id="market-search" action="{{ route('applications.index') }}" method="GET"
                           class="mt-9 flex flex-col sm:flex-row gap-3 max-w-2xl">
 
                         @if(request('category'))
@@ -94,6 +94,9 @@
 
         {{-- MARKETPLACE CONTENT --}}
         <section class="max-w-7xl mx-auto px-5 sm:px-8 py-12 lg:py-16">
+
+            {{-- BARU (2): pembungkus area yang di-update tanpa reload --}}
+            <div id="market-results" class="transition-opacity duration-200">
 
             {{-- FILTER --}}
             @php
@@ -300,6 +303,9 @@
             <div class="mt-12">
                 {{ $applications->withQueryString()->links() }}
             </div>
+
+            </div>
+            {{-- BARU (3): penutup market-results --}}
 
         </section>
 

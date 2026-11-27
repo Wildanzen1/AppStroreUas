@@ -1,5 +1,5 @@
 
-<x-app-layout>
+<x-admin-layout title="Dashboard">
 
     <x-slot name="header">
         <div class="flex items-center justify-between">
@@ -194,4 +194,4 @@
         </div>
     </div>
 
-</x-app-layout>
+</x-admin-layout>
