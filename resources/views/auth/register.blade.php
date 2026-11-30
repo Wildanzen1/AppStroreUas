@@ -1,54 +1,50 @@
 <x-auth-layout title="Daftar">
-    <h1 class="text-3xl font-extrabold text-slate-900 tracking-tight">Buat akun baru</h1>
-    <p class="mt-2 text-slate-500">Daftar gratis dan mulai jelajahi aplikasi.</p>
+    <p class="fs-3 fw-bold mb-0">Daftar ke Open Store</p>
 
-    <form method="POST" action="{{ route('register') }}" class="mt-8 space-y-5" x-data="{ show: false }">
+    <form method="POST" action="{{ route('register') }}">
         @csrf
 
-        <div>
-            <label for="name" class="block text-sm font-semibold text-slate-700">Nama Lengkap</label>
-            <input id="name" type="text" name="name" value="{{ old('name') }}" required autofocus autocomplete="name"
-                   placeholder="Nama kamu"
-                   class="mt-2 w-full rounded-xl border-slate-300 px-4 py-3 focus:border-indigo-500 focus:ring-indigo-500">
-            @error('name') <p class="mt-1.5 text-sm text-red-600">{{ $message }}</p> @enderror
+        <div class="mb-3">
+            <label for="name" class="form-label">Nama Lengkap</label>
+            <input id="name" type="text" name="name" value="{{ old('name') }}"
+                   class="form-control @error('name') is-invalid @enderror"
+                   required autofocus autocomplete="name" placeholder="Nama kamu">
+            @error('name') <div class="invalid-feedback">{{ $message }}</div> @enderror
         </div>
 
-        <div>
-            <label for="email" class="block text-sm font-semibold text-slate-700">Email</label>
-            <input id="email" type="email" name="email" value="{{ old('email') }}" required autocomplete="username"
-                   placeholder="nama@email.com"
-                   class="mt-2 w-full rounded-xl border-slate-300 px-4 py-3 focus:border-indigo-500 focus:ring-indigo-500">
-            @error('email') <p class="mt-1.5 text-sm text-red-600">{{ $message }}</p> @enderror
+        <div class="mb-3">
+            <label for="email" class="form-label">Email</label>
+            <input id="email" type="email" name="email" value="{{ old('email') }}"
+                   class="form-control @error('email') is-invalid @enderror"
+                   required autocomplete="username" placeholder="nama@email.com">
+            @error('email') <div class="invalid-feedback">{{ $message }}</div> @enderror
         </div>
 
-        <div>
-            <label for="password" class="block text-sm font-semibold text-slate-700">Password</label>
-            <div class="relative mt-2">
-                <input id="password" :type="show ? 'text' : 'password'" name="password" required autocomplete="new-password"
-                       placeholder="Minimal 8 karakter"
-                       class="w-full rounded-xl border-slate-300 px-4 py-3 pr-16 focus:border-indigo-500 focus:ring-indigo-500">
-                <button type="button" @click="show = !show"
-                        class="absolute inset-y-0 right-0 px-4 text-xs font-semibold text-slate-500 hover:text-indigo-600"
-                        x-text="show ? 'Sembunyi' : 'Lihat'"></button>
+        <div class="mb-3">
+            <label for="password" class="form-label">Password</label>
+            <div class="input-group has-validation">
+                <input id="password" type="password" name="password"
+                       class="form-control @error('password') is-invalid @enderror"
+                       required autocomplete="new-password" placeholder="Minimal 8 karakter">
+                <button class="btn btn-outline-secondary" type="button"
+                        data-toggle-password="#password,#password_confirmation">Lihat</button>
+                @error('password') <div class="invalid-feedback">{{ $message }}</div> @enderror
             </div>
-            @error('password') <p class="mt-1.5 text-sm text-red-600">{{ $message }}</p> @enderror
         </div>
 
-        <div>
-            <label for="password_confirmation" class="block text-sm font-semibold text-slate-700">Konfirmasi Password</label>
-            <input id="password_confirmation" :type="show ? 'text' : 'password'" name="password_confirmation" required autocomplete="new-password"
-                   placeholder="Ulangi password"
-                   class="mt-2 w-full rounded-xl border-slate-300 px-4 py-3 focus:border-indigo-500 focus:ring-indigo-500">
-            @error('password_confirmation') <p class="mt-1.5 text-sm text-red-600">{{ $message }}</p> @enderror
+        <div class="mb-3">
+            <label for="password_confirmation" class="form-label">Konfirmasi Password</label>
+            <input id="password_confirmation" type="password" name="password_confirmation"
+                   class="form-control @error('password_confirmation') is-invalid @enderror"
+                   required autocomplete="new-password" placeholder="Ulangi password">
+            @error('password_confirmation') <div class="invalid-feedback">{{ $message }}</div> @enderror
         </div>
 
-        <button class="w-full py-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold shadow-lg shadow-indigo-200 transition">
-            Daftar
-        </button>
+        <button type="submit" class="btn btn-outline-light">Daftar</button>
+
+        <p class="mt-3 text-center small text-secondary">
+            Sudah punya akun?
+            <a href="{{ route('login') }}" class="fw-semibold link-info link-offset-2 link-underline-opacity-25 link-underline-opacity-100-hover">Masuk</a>
+        </p>
     </form>
-
-    <p class="mt-8 text-center text-sm text-slate-500">
-        Sudah punya akun?
-        <a href="{{ route('login') }}" class="font-semibold text-indigo-600 hover:text-indigo-700">Masuk</a>
-    </p>
 </x-auth-layout>

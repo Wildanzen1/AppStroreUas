@@ -4,178 +4,181 @@
         $count = $application->reviews->count();
     @endphp
 
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+    <div class="container py-4">
 
         @if(session('success'))
-            <div class="mb-6 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">{{ session('success') }}</div>
+            <div class="alert alert-success">{{ session('success') }}</div>
         @endif
         @if(session('error'))
-            <div class="mb-6 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">{{ session('error') }}</div>
+            <div class="alert alert-danger">{{ session('error') }}</div>
         @endif
 
-        <nav class="text-sm text-slate-500 mb-6">
-            <a href="{{ route('applications.index') }}" class="hover:text-indigo-600">Marketplace</a>
-            <span class="mx-2">/</span>
-            <span>{{ $application->category->name ?? 'Lainnya' }}</span>
-            <span class="mx-2">/</span>
-            <span class="text-slate-800 font-medium">{{ $application->name }}</span>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb small">
+                <li class="breadcrumb-item"><a href="{{ route('applications.index') }}" class="link-info text-decoration-none">Marketplace</a></li>
+                <li class="breadcrumb-item">{{ $application->category->name ?? 'Lainnya' }}</li>
+                <li class="breadcrumb-item active" aria-current="page">{{ $application->name }}</li>
+            </ol>
         </nav>
 
-        <div class="grid lg:grid-cols-3 gap-8">
+        <div class="row g-4">
 
-            {{-- Konten --}}
-            <div class="lg:col-span-2 space-y-8">
+            {{-- KONTEN --}}
+            <div class="col-lg-8">
 
-                <div class="flex flex-col sm:flex-row gap-6 items-start">
+                {{-- Header aplikasi --}}
+                <div class="d-flex flex-column flex-sm-row gap-4 align-items-start mb-4">
                     @if($application->cover_image)
                         <img src="{{ asset('storage/'.$application->cover_image) }}" alt="{{ $application->name }}"
-                             class="w-28 h-28 rounded-3xl object-cover shadow-md">
+                             class="rounded-4 object-fit-cover flex-shrink-0" style="width:112px;height:112px;">
                     @else
-                        <div class="w-28 h-28 rounded-3xl bg-gradient-to-br from-indigo-500 to-violet-600 shadow-md flex items-center justify-center text-5xl font-extrabold text-white">
+                        <div class="d-flex align-items-center justify-content-center rounded-4 bg-info-subtle text-info-emphasis fw-bold flex-shrink-0"
+                             style="width:112px;height:112px;font-size:3rem;">
                             {{ strtoupper(substr($application->name, 0, 1)) }}
                         </div>
                     @endif
 
                     <div>
-                        <span class="text-xs font-bold text-indigo-600 bg-indigo-50 px-3 py-1 rounded-full">
-                            {{ $application->category->name ?? 'Lainnya' }}
-                        </span>
-                        <h1 class="text-3xl sm:text-4xl font-extrabold text-slate-900 mt-3 tracking-tight">{{ $application->name }}</h1>
-                        <p class="text-slate-500 mt-1">{{ $application->developer ?? 'Unknown developer' }}</p>
+                        <span class="badge rounded-pill text-bg-info">{{ $application->category->name ?? 'Lainnya' }}</span>
+                        <h1 class="fw-bold mt-2 mb-1">{{ $application->name }}</h1>
+                        <p class="text-secondary mb-2">{{ $application->developer ?? 'Unknown developer' }}</p>
                         @if($application->short_description)
-                            <p class="text-slate-600 mt-3">{{ $application->short_description }}</p>
+                            <p class="mb-0">{{ $application->short_description }}</p>
                         @endif
                     </div>
                 </div>
 
                 {{-- Statistik --}}
-                <div class="grid grid-cols-2 sm:grid-cols-4 bg-white border border-slate-200 rounded-2xl divide-x divide-slate-100 shadow-sm">
-                    <div class="p-5 text-center">
-                        <p class="text-xl font-extrabold text-slate-900">{{ $avg ? number_format($avg, 1) : '–' }} <span class="text-amber-400">★</span></p>
-                        <p class="text-xs text-slate-500 mt-1">{{ $count }} ulasan</p>
-                    </div>
-                    <div class="p-5 text-center">
-                        <p class="text-xl font-extrabold text-slate-900">{{ number_format($application->downloads_count) }}</p>
-                        <p class="text-xs text-slate-500 mt-1">Unduhan</p>
-                    </div>
-                    <div class="p-5 text-center">
-                        <p class="text-xl font-extrabold text-slate-900">v{{ $application->version }}</p>
-                        <p class="text-xs text-slate-500 mt-1">Versi</p>
-                    </div>
-                    <div class="p-5 text-center">
-                        <p class="text-xl font-extrabold text-slate-900">{{ $application->platform }}</p>
-                        <p class="text-xs text-slate-500 mt-1">Platform</p>
+                <div class="card bg-dark-subtle border-secondary rounded-4 mb-4">
+                    <div class="row row-cols-2 row-cols-sm-4 g-0 text-center">
+                        <div class="col p-3 border-end border-secondary">
+                            <div class="fs-5 fw-bold">{{ $avg ? number_format($avg, 1) : '–' }} <i class="bi bi-star-fill text-warning"></i></div>
+                            <div class="small text-secondary">{{ $count }} ulasan</div>
+                        </div>
+                        <div class="col p-3 border-end border-secondary">
+                            <div class="fs-5 fw-bold">{{ number_format($application->downloads_count) }}</div>
+                            <div class="small text-secondary">Unduhan</div>
+                        </div>
+                        <div class="col p-3 border-end border-secondary">
+                            <div class="fs-5 fw-bold">v{{ $application->version }}</div>
+                            <div class="small text-secondary">Versi</div>
+                        </div>
+                        <div class="col p-3">
+                            <div class="fs-5 fw-bold">{{ $application->platform }}</div>
+                            <div class="small text-secondary">Platform</div>
+                        </div>
                     </div>
                 </div>
 
                 {{-- Deskripsi --}}
-                <div class="bg-white border border-slate-200 rounded-2xl shadow-sm p-6 sm:p-8">
-                    <h2 class="text-xl font-extrabold text-slate-900">Tentang aplikasi ini</h2>
-                    <div class="mt-4 text-slate-600 leading-7 whitespace-pre-line">{{ $application->description ?? $application->short_description }}</div>
+                <div class="card bg-dark-subtle border-secondary rounded-4 mb-4">
+                    <div class="card-body p-4">
+                        <h2 class="h5 fw-bold">Tentang aplikasi ini</h2>
+                        <div class="text-secondary mt-3" style="white-space: pre-line;">{{ $application->description ?? $application->short_description }}</div>
+                    </div>
                 </div>
 
                 {{-- Ulasan --}}
-                <div class="bg-white border border-slate-200 rounded-2xl shadow-sm p-6 sm:p-8">
-                    <h2 class="text-xl font-extrabold text-slate-900">Ulasan pengguna</h2>
+                <div class="card bg-dark-subtle border-secondary rounded-4">
+                    <div class="card-body p-4">
+                        <h2 class="h5 fw-bold">Ulasan pengguna</h2>
 
-                    @auth
-                        @if(auth()->user()->role === 'user' && $owned)
-                            <form method="POST" action="{{ route('applications.review', $application->slug) }}"
-                                  class="mt-6 p-4 bg-slate-50 rounded-xl space-y-3">
-                                @csrf
-                                <p class="text-sm font-semibold text-slate-700">{{ $myReview ? 'Ubah ulasanmu' : 'Tulis ulasan' }}</p>
+                        @auth
+                            @if(auth()->user()->role === 'user' && $owned)
+                                <form method="POST" action="{{ route('applications.review', $application->slug) }}"
+                                      class="border border-secondary rounded-3 p-3 my-3">
+                                    @csrf
+                                    <p class="fw-semibold small mb-2">{{ $myReview ? 'Ubah ulasanmu' : 'Tulis ulasan' }}</p>
 
-                                <select name="rating" required class="rounded-lg border-slate-300 text-sm">
-                                    @for($i = 5; $i >= 1; $i--)
-                                        <option value="{{ $i }}" @selected(old('rating', $myReview->rating ?? 5) == $i)>{{ str_repeat('★', $i) }} ({{ $i }})</option>
-                                    @endfor
-                                </select>
-                                @error('rating') <p class="text-sm text-red-600">{{ $message }}</p> @enderror
+                                    <select name="rating" required class="form-select mb-2 @error('rating') is-invalid @enderror" style="max-width:200px;">
+                                        @for($i = 5; $i >= 1; $i--)
+                                            <option value="{{ $i }}" @selected(old('rating', $myReview->rating ?? 5) == $i)>{{ str_repeat('★', $i) }} ({{ $i }})</option>
+                                        @endfor
+                                    </select>
+                                    @error('rating') <div class="text-danger small mb-2">{{ $message }}</div> @enderror
 
-                                <textarea name="comment" rows="3" placeholder="Ceritakan pengalamanmu..."
-                                          class="w-full rounded-lg border-slate-300 text-sm">{{ old('comment', $myReview->comment ?? '') }}</textarea>
-                                @error('comment') <p class="text-sm text-red-600">{{ $message }}</p> @enderror
+                                    <textarea name="comment" rows="3" placeholder="Ceritakan pengalamanmu..."
+                                              class="form-control mb-2 @error('comment') is-invalid @enderror">{{ old('comment', $myReview->comment ?? '') }}</textarea>
+                                    @error('comment') <div class="text-danger small mb-2">{{ $message }}</div> @enderror
 
-                                <button class="px-5 py-2 rounded-lg bg-slate-900 text-white text-sm font-semibold">Kirim</button>
-                            </form>
-                        @endif
-                    @endauth
+                                    <button class="btn btn-get fw-semibold px-4">Kirim</button>
+                                </form>
+                            @endif
+                        @endauth
 
-                    <div class="mt-6 space-y-6">
-                        @forelse($application->reviews->sortByDesc('created_at') as $review)
-                            <div class="flex gap-4">
-                                <div class="w-10 h-10 shrink-0 rounded-full bg-indigo-100 text-indigo-700 font-bold flex items-center justify-center">
-                                    {{ strtoupper(substr($review->user->name ?? '?', 0, 1)) }}
-                                </div>
-                                <div>
-                                    <div class="flex items-center gap-2">
-                                        <p class="font-semibold text-slate-900">{{ $review->user->name ?? 'Pengguna' }}</p>
-                                        <span class="text-amber-400 text-sm">{{ str_repeat('★', $review->rating) }}<span class="text-slate-200">{{ str_repeat('★', 5 - $review->rating) }}</span></span>
+                        <div class="mt-3 d-flex flex-column gap-4">
+                            @forelse($application->reviews->sortByDesc('created_at') as $review)
+                                <div class="d-flex gap-3">
+                                    <div class="rounded-circle bg-info-subtle text-info-emphasis fw-bold d-flex align-items-center justify-content-center flex-shrink-0"
+                                         style="width:40px;height:40px;">
+                                        {{ strtoupper(substr($review->user->name ?? '?', 0, 1)) }}
                                     </div>
-                                    <p class="text-xs text-slate-400">{{ $review->created_at->diffForHumans() }}</p>
-                                    @if($review->comment)
-                                        <p class="text-slate-600 mt-2">{{ $review->comment }}</p>
-                                    @endif
+                                    <div>
+                                        <div class="d-flex align-items-center gap-2">
+                                            <span class="fw-semibold">{{ $review->user->name ?? 'Pengguna' }}</span>
+                                            <span class="text-warning small">{{ str_repeat('★', $review->rating) }}<span class="text-secondary">{{ str_repeat('★', 5 - $review->rating) }}</span></span>
+                                        </div>
+                                        <div class="small text-secondary">{{ $review->created_at->diffForHumans() }}</div>
+                                        @if($review->comment)
+                                            <p class="mt-2 mb-0">{{ $review->comment }}</p>
+                                        @endif
+                                    </div>
                                 </div>
-                            </div>
-                        @empty
-                            <p class="text-slate-500 text-sm">Belum ada ulasan.</p>
-                        @endforelse
+                            @empty
+                                <p class="text-secondary small mb-0">Belum ada ulasan.</p>
+                            @endforelse
+                        </div>
                     </div>
                 </div>
             </div>
 
-            {{-- Sidebar beli --}}
-            <aside>
-                <div class="lg:sticky lg:top-24 bg-white border border-slate-200 rounded-2xl shadow-sm p-6">
-                    <p class="text-sm text-slate-500">Harga</p>
-                    <p class="text-4xl font-extrabold mt-1 {{ $application->is_free ? 'text-emerald-600' : 'text-indigo-600' }}">
-                        {{ $application->is_free ? 'Gratis' : 'Rp '.number_format($application->price, 0, ',', '.') }}
-                    </p>
+            {{-- SIDEBAR BELI --}}
+            <aside class="col-lg-4">
+                <div class="card bg-dark-subtle border-secondary rounded-4 position-sticky" style="top: 90px;">
+                    <div class="card-body p-4">
+                        <div class="small text-secondary">Harga</div>
+                        <div class="display-6 fw-bold {{ $application->is_free ? 'text-success' : 'text-info' }}">
+                            {{ $application->is_free ? 'Gratis' : 'Rp '.number_format($application->price, 0, ',', '.') }}
+                        </div>
 
-                    <div class="mt-6">
-                        @auth
-                            @if(auth()->user()->role === 'user')
-                                @if($owned)
-                                    <a href="{{ route('applications.download', $application->slug) }}"
-                                       class="block text-center w-full py-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold">
-                                        {{ $application->is_free ? 'Unduh Gratis' : 'Unduh' }}
-                                    </a>
-                                    @unless($application->is_free)
-                                        <p class="mt-2 text-center text-xs text-emerald-600">✓ Sudah kamu miliki</p>
-                                    @endunless
-                                @elseif($pending)
-                                    <form method="POST" action="{{ route('purchases.pay', $pending) }}">
-                                        @csrf
-                                        <button class="w-full py-3.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold">
-                                            Bayar Sekarang (Simulasi)
-                                        </button>
-                                    </form>
-                                    <p class="mt-2 text-center text-xs text-slate-500">Order: {{ $pending->order_id }}</p>
+                        <div class="mt-4">
+                            @auth
+                                @if(auth()->user()->role === 'user')
+                                    @if($owned)
+                                        <a href="{{ route('applications.download', $application->slug) }}"
+                                           class="btn btn-get fw-semibold w-100 py-2">
+                                            <i class="bi bi-download me-1"></i>{{ $application->is_free ? 'Unduh Gratis' : 'Unduh' }}
+                                        </a>
+                                        @unless($application->is_free)
+                                            <p class="mt-2 mb-0 text-center small text-success">✓ Sudah kamu miliki</p>
+                                        @endunless
+                                    @elseif($pending)
+                                        <form method="POST" action="{{ route('purchases.pay', $pending) }}">
+                                            @csrf
+                                            <button class="btn btn-warning fw-semibold w-100 py-2">Bayar Sekarang (Simulasi)</button>
+                                        </form>
+                                        <p class="mt-2 mb-0 text-center small text-secondary">Order: {{ $pending->order_id }}</p>
+                                    @else
+                                        <form method="POST" action="{{ route('applications.purchase', $application->slug) }}">
+                                            @csrf
+                                            <button class="btn btn-get fw-semibold w-100 py-2">Beli Sekarang</button>
+                                        </form>
+                                    @endif
                                 @else
-                                    <form method="POST" action="{{ route('applications.purchase', $application->slug) }}">
-                                        @csrf
-                                        <button class="w-full py-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold">
-                                            Beli Sekarang
-                                        </button>
-                                    </form>
+                                    <div class="alert alert-secondary small mb-0">Kamu melihat toko sebagai Admin.</div>
                                 @endif
                             @else
-                                <p class="text-sm text-slate-500 bg-slate-50 rounded-xl p-4">Kamu melihat toko sebagai Admin.</p>
-                            @endif
-                        @else
-                            <a href="{{ route('login') }}" class="block text-center w-full py-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold">
-                                Masuk untuk Melanjutkan
-                            </a>
-                        @endauth
-                    </div>
+                                <a href="{{ route('login') }}" class="btn btn-get fw-semibold w-100 py-2">Masuk untuk Melanjutkan</a>
+                            @endauth
+                        </div>
 
-                    <dl class="mt-6 pt-6 border-t border-slate-100 space-y-3 text-sm">
-                        <div class="flex justify-between"><dt class="text-slate-500">Kategori</dt><dd class="font-semibold">{{ $application->category->name ?? '-' }}</dd></div>
-                        <div class="flex justify-between"><dt class="text-slate-500">Versi</dt><dd class="font-semibold">{{ $application->version }}</dd></div>
-                        <div class="flex justify-between"><dt class="text-slate-500">Platform</dt><dd class="font-semibold">{{ $application->platform }}</dd></div>
-                        <div class="flex justify-between"><dt class="text-slate-500">Diperbarui</dt><dd class="font-semibold">{{ $application->updated_at->translatedFormat('d M Y') }}</dd></div>
-                    </dl>
+                        <dl class="row small mt-4 pt-3 mb-0 border-top border-secondary">
+                            <dt class="col-6 text-secondary fw-normal">Kategori</dt><dd class="col-6 text-end fw-semibold">{{ $application->category->name ?? '-' }}</dd>
+                            <dt class="col-6 text-secondary fw-normal">Versi</dt><dd class="col-6 text-end fw-semibold">{{ $application->version }}</dd>
+                            <dt class="col-6 text-secondary fw-normal">Platform</dt><dd class="col-6 text-end fw-semibold">{{ $application->platform }}</dd>
+                            <dt class="col-6 text-secondary fw-normal mb-0">Diperbarui</dt><dd class="col-6 text-end fw-semibold mb-0">{{ $application->updated_at->translatedFormat('d M Y') }}</dd>
+                        </dl>
+                    </div>
                 </div>
             </aside>
         </div>

@@ -1,54 +1,47 @@
 <x-auth-layout title="Masuk">
-    <h1 class="text-3xl font-extrabold text-slate-900 tracking-tight">Selamat datang kembali</h1>
-    <p class="mt-2 text-slate-500">Masuk untuk mengunduh dan membeli aplikasi.</p>
+    <p class="fs-3 fw-bold mb-0">Masuk ke Open Store</p>
 
     @if (session('status'))
-        <div class="mt-6 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
-            {{ session('status') }}
-        </div>
+        <div class="alert alert-success mb-0">{{ session('status') }}</div>
     @endif
 
-    <form method="POST" action="{{ route('login') }}" class="mt-8 space-y-5" x-data="{ show: false }">
+    <form method="POST" action="{{ route('login') }}">
         @csrf
 
-        <div>
-            <label for="email" class="block text-sm font-semibold text-slate-700">Email</label>
-            <input id="email" type="email" name="email" value="{{ old('email') }}" required autofocus autocomplete="username"
-                   placeholder="nama@email.com"
-                   class="mt-2 w-full rounded-xl border-slate-300 px-4 py-3 focus:border-indigo-500 focus:ring-indigo-500">
-            @error('email') <p class="mt-1.5 text-sm text-red-600">{{ $message }}</p> @enderror
+        <div class="mb-3">
+            <label for="email" class="form-label">Email</label>
+            <input id="email" type="email" name="email" value="{{ old('email') }}"
+                   class="form-control @error('email') is-invalid @enderror"
+                   required autofocus autocomplete="username" placeholder="nama@email.com">
+            @error('email') <div class="invalid-feedback">{{ $message }}</div> @enderror
         </div>
 
-        <div>
-            <label for="password" class="block text-sm font-semibold text-slate-700">Password</label>
-            <div class="relative mt-2">
-                <input id="password" :type="show ? 'text' : 'password'" name="password" required autocomplete="current-password"
-                       placeholder="••••••••"
-                       class="w-full rounded-xl border-slate-300 px-4 py-3 pr-16 focus:border-indigo-500 focus:ring-indigo-500">
-                <button type="button" @click="show = !show"
-                        class="absolute inset-y-0 right-0 px-4 text-xs font-semibold text-slate-500 hover:text-indigo-600"
-                        x-text="show ? 'Sembunyi' : 'Lihat'"></button>
+        <div class="mb-3">
+            <label for="password" class="form-label">Password</label>
+            <div class="input-group has-validation">
+                <input id="password" type="password" name="password"
+                       class="form-control @error('password') is-invalid @enderror"
+                       required autocomplete="current-password" placeholder="••••••••">
+                <button class="btn btn-outline-secondary" type="button" data-toggle-password="#password">Lihat</button>
+                @error('password') <div class="invalid-feedback">{{ $message }}</div> @enderror
             </div>
-            @error('password') <p class="mt-1.5 text-sm text-red-600">{{ $message }}</p> @enderror
         </div>
 
-        <div class="flex items-center justify-between">
-            <label class="inline-flex items-center gap-2">
-                <input type="checkbox" name="remember" class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">
-                <span class="text-sm text-slate-600">Ingat saya</span>
-            </label>
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <div class="form-check">
+                <input class="form-check-input" type="checkbox" name="remember" id="remember">
+                <label class="form-check-label small" for="remember">Ingat saya</label>
+            </div>
             @if (Route::has('password.request'))
-                <a href="{{ route('password.request') }}" class="text-sm font-semibold text-indigo-600 hover:text-indigo-700">Lupa password?</a>
+                <a href="{{ route('password.request') }}" class="small link-info link-offset-2 link-underline-opacity-25 link-underline-opacity-100-hover">Lupa password?</a>
             @endif
         </div>
 
-        <button class="w-full py-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold shadow-lg shadow-indigo-200 transition">
-            Masuk
-        </button>
-    </form>
+        <button type="submit" class="btn btn-outline-light">Masuk</button>
 
-    <p class="mt-8 text-center text-sm text-slate-500">
-        Belum punya akun?
-        <a href="{{ route('register') }}" class="font-semibold text-indigo-600 hover:text-indigo-700">Daftar sekarang</a>
-    </p>
+        <p class="mt-3 text-center small text-secondary">
+            Belum punya akun?
+            <a href="{{ route('register') }}" class="fw-semibold link-info link-offset-2 link-underline-opacity-25 link-underline-opacity-100-hover">Daftar sekarang</a>
+        </p>
+    </form>
 </x-auth-layout>
