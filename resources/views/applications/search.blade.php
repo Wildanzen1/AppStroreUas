@@ -45,7 +45,7 @@
     const platform = $('f-platform').value;
 
     const found = apps.filter(a =>
-      (!q || `${a.name} ${a.short ?? ''} ${a.category}`.toLowerCase().includes(q)) &&
+      (!q || a.name.toLowerCase().includes(q)) &&
       (!cat || a.category === cat) &&
       (!platform || a.platform === platform));
 
@@ -54,9 +54,21 @@
       const col = el('div', 'col-sm-6 col-lg-4');
       const card = el('a', 'card h-100 p-3 text-decoration-none');
       card.href = `${base}/${encodeURIComponent(a.slug)}`;
-      card.append(el('h6', 'mb-1', a.name),
-                  el('small', 'text-secondary', a.category),
-                  el('p', 'mb-0 mt-2', a.short));
+      let logo;
+      if (a.icon) {
+        logo = el('img', 'rounded-3 flex-shrink-0 object-fit-cover');
+        logo.src = a.icon;
+        logo.alt = '';
+        logo.style.width = logo.style.height = '52px';
+      } else {
+        logo = el('div', `os-icon-box tone-${a.tone}`);
+        logo.append(el('i', 'bi bi-box'));
+      }
+      const title = el('div', '');
+      title.append(el('h6', 'mb-1', a.name), el('small', 'text-secondary', a.category));
+      const head = el('div', 'd-flex align-items-center gap-3');
+      head.append(logo, title);
+      card.append(head, el('p', 'mb-0 mt-2', a.short));
       col.append(card);
       return col;
     }));

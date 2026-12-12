@@ -38,6 +38,7 @@ Route::get('/applications/{application:slug}', [
 ])->name('applications.show');
 
 Route::get('/search', [ApplicationController::class, 'search'])->name('search');
+Route::get('/search/suggest', [ApplicationController::class, 'suggest'])->name('search.suggest');
 
 
 // ==========================================

@@ -61,12 +61,54 @@ class ApplicationController extends Controller
                     'short' => $app->short_description,
                     'rating' => round($app->reviews->avg('rating') ?: 0, 1),
                     'platform' => $app->platform,
+                    'tone' => $this->tone($app->category->name ?? ''),
+                    'icon' => $app->cover_image ? asset('storage/'.$app->cover_image) : null,
                 ];
             });
 
         $categories = Category::where('is_active', true)->orderBy('name')->get();
 
         return view('applications.search', compact('apps', 'categories'));
+    }
+
+    // Saran untuk dropdown pencarian di navbar (hanya berdasarkan judul).
+    public function suggest(Request $request)
+    {
+        $q = trim((string) $request->query('q', ''));
+
+        if ($q === '') {
+            return response()->json([]);
+        }
+
+        $apps = Application::with('category')
+            ->where('status', 'published')
+            ->where('name', 'like', "%{$q}%")
+            ->orderByRaw('name like ? desc', ["{$q}%"]) // yang diawali kata kunci duluan
+            ->orderBy('name')
+            ->limit(8)
+            ->get()
+            ->map(fn ($app) => [
+                'name' => $app->name,
+                'category' => $app->category->name ?? 'Other',
+                'short' => $app->short_description,
+                'tone' => $this->tone($app->category->name ?? ''),
+                'icon' => $app->cover_image ? asset('storage/'.$app->cover_image) : null,
+                'url' => route('applications.show', $app->slug),
+            ]);
+
+        return response()->json($apps);
+    }
+
+    private function tone(string $category): string
+    {
+        return match ($category) {
+            'Developer' => 'teal',
+            'Productivity' => 'violet',
+            'Multimedia' => 'rose',
+            'Graphics & Design' => 'amber',
+            'Security' => 'green',
+            default => 'blue',
+        };
     }
 
     public function show(Application $application)

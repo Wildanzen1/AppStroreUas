@@ -27,8 +27,13 @@
                 @unless(request()->routeIs('search'))
                     <form class="d-flex mx-auto my-2 my-lg-0" style="width:100%;max-width:500px;" role="search"
                           action="{{ route('search') }}" method="GET">
-                        <input class="form-control" type="search" name="q"
-                               placeholder="Search apps..." aria-label="Search apps">
+                        <div class="position-relative w-100">
+                            <input id="search-input" class="form-control" type="search" name="q" value="{{ request('q') }}"
+                                   placeholder="Search apps..." aria-label="Search apps" autocomplete="off"
+                                   data-suggest-url="{{ route('search.suggest') }}">
+                            <div id="search-suggest" class="os-suggest position-absolute w-100 shadow d-none"
+                                 role="listbox"></div>
+                        </div>
                     </form>
                 @endunless
 
@@ -51,5 +56,6 @@
     <main class="flex-grow-1">{{ $slot }}</main>
 
     <script src="{{ asset('js/bootstrap.bundle.min.js') }}"></script>
+    <script src="{{ asset('js/suggest.js') }}"></script>
 </body>
 </html>
