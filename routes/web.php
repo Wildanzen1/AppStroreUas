@@ -7,7 +7,6 @@ use App\Http\Controllers\ApplicationController;
 use App\Http\Controllers\User\DownloadController;
 use App\Http\Controllers\User\ReviewController;
 use App\Http\Controllers\User\AppRequestController;
-use App\Http\Controllers\Admin\AppRequestController as AdminAppRequestController;
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\ApplicationController as AdminApplicationController;
@@ -62,7 +61,7 @@ Route::middleware(['auth', 'role:admin'])
     ->name('admin.')
     ->group(function () {
 
-        // Dashboard Admin
+        // Dashboard Admin (sekaligus daftar aplikasi)
         Route::get('/dashboard', [
             AdminDashboardController::class,
             'index'
@@ -74,11 +73,7 @@ Route::middleware(['auth', 'role:admin'])
 
         // CRUD Aplikasi
         Route::resource('applications', AdminApplicationController::class)
-            ->except(['show']);
-
-        // App requests
-        Route::patch('/requests/{appRequest}', [AdminAppRequestController::class, 'update'])
-            ->name('requests.update');
+            ->except(['index', 'show']);
 
     });
 

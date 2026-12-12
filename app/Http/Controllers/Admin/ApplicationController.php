@@ -14,18 +14,6 @@ class ApplicationController extends Controller
 {
     public const PLATFORMS = ['Windows', 'macOS', 'Linux', 'Android', 'iOS', 'Web'];
 
-    public function index(Request $request)
-    {
-        $applications = Application::with('category')
-            ->when($request->q, fn ($q, $s) => $q->where('name', 'like', "%{$s}%"))
-            ->when($request->status, fn ($q, $s) => $q->where('status', $s))
-            ->latest()
-            ->paginate(10)
-            ->withQueryString();
-
-        return view('admin.applications.index', compact('applications'));
-    }
-
     public function create()
     {
         return view('admin.applications.form', [
@@ -47,8 +35,8 @@ class ApplicationController extends Controller
 
         Application::create($data);
 
-        return redirect()->route('admin.applications.index')
-            ->with('success', 'Aplikasi berhasil ditambahkan.');
+        return redirect()->route('admin.dashboard')
+            ->with('success', 'App added.');
     }
 
     public function edit(Application $application)
@@ -72,8 +60,8 @@ class ApplicationController extends Controller
 
         $application->update($data);
 
-        return redirect()->route('admin.applications.index')
-            ->with('success', 'Aplikasi berhasil diperbarui.');
+        return redirect()->route('admin.dashboard')
+            ->with('success', 'App updated.');
     }
 
     public function destroy(Application $application)
@@ -87,7 +75,7 @@ class ApplicationController extends Controller
 
         $application->delete();
 
-        return back()->with('success', 'Aplikasi berhasil dihapus.');
+        return back()->with('success', 'App deleted.');
     }
 
     private function validated(Request $request): array

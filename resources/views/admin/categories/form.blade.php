@@ -1,34 +1,38 @@
 @php $isEdit = $category->exists; @endphp
-<x-admin-layout :title="$isEdit ? 'Edit Kategori' : 'Tambah Kategori'">
-    <form method="POST"
-          action="{{ $isEdit ? route('admin.categories.update', $category) : route('admin.categories.store') }}"
-          class="max-w-2xl bg-white border border-slate-200 rounded-2xl shadow-sm p-6 sm:p-8 space-y-6">
-        @csrf
-        @if($isEdit) @method('PUT') @endif
+<x-admin-layout :title="$isEdit ? 'Edit Category' : 'Add Category'">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <h1 class="section-title fs-2 mb-4">{{ $isEdit ? 'Edit category' : 'Add category' }}</h1>
 
-        <div>
-            <label class="block text-sm font-semibold text-slate-700">Nama Kategori</label>
-            <input type="text" name="name" value="{{ old('name', $category->name) }}" required
-                   class="mt-2 w-full rounded-lg border-slate-300 focus:border-indigo-500 focus:ring-indigo-500">
-            @error('name') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
+            <form method="POST" class="card os-card os-panel os-form p-4"
+                  action="{{ $isEdit ? route('admin.categories.update', $category) : route('admin.categories.store') }}">
+                @csrf
+                @if($isEdit) @method('PUT') @endif
+
+                <label for="name" class="form-label">Category name</label>
+                <input type="text" id="name" name="name" maxlength="100" required
+                       value="{{ old('name', $category->name) }}"
+                       class="form-control @error('name') is-invalid @enderror">
+                @error('name') <div class="invalid-feedback">{{ $message }}</div> @enderror
+
+                <label for="description" class="form-label mt-3">Description</label>
+                <textarea id="description" name="description" rows="3" maxlength="500"
+                          class="form-control @error('description') is-invalid @enderror">{{ old('description', $category->description) }}</textarea>
+                @error('description') <div class="invalid-feedback">{{ $message }}</div> @enderror
+
+                <div class="form-check mt-3">
+                    <input type="checkbox" id="is_active" name="is_active" value="1" class="form-check-input"
+                           @checked(old('is_active', $category->is_active))>
+                    <label for="is_active" class="form-check-label">Active (shown in the store)</label>
+                </div>
+
+                <div class="d-flex justify-content-end gap-2 mt-4">
+                    <a href="{{ route('admin.categories.index') }}" class="btn btn-outline-accent rounded-pill px-4">Cancel</a>
+                    <button type="submit" class="btn btn-accent rounded-pill px-4">
+                        <i class="bi bi-check-lg me-1"></i>{{ $isEdit ? 'Save changes' : 'Add category' }}
+                    </button>
+                </div>
+            </form>
         </div>
-
-        <div>
-            <label class="block text-sm font-semibold text-slate-700">Deskripsi</label>
-            <textarea name="description" rows="3"
-                      class="mt-2 w-full rounded-lg border-slate-300 focus:border-indigo-500 focus:ring-indigo-500">{{ old('description', $category->description) }}</textarea>
-            @error('description') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
-        </div>
-
-        <label class="flex items-center gap-3">
-            <input type="checkbox" name="is_active" value="1" @checked(old('is_active', $category->is_active))
-                   class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">
-            <span class="text-sm text-slate-700">Aktifkan kategori (tampil di toko)</span>
-        </label>
-
-        <div class="flex gap-3 pt-2">
-            <button class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-6 py-2.5 rounded-lg">Simpan</button>
-            <a href="{{ route('admin.categories.index') }}" class="px-6 py-2.5 rounded-lg border border-slate-300 text-slate-600 font-medium">Batal</a>
-        </div>
-    </form>
+    </div>
 </x-admin-layout>

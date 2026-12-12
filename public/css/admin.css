@@ -1,0 +1,40 @@
+/* ---------- Admin ---------- */
+.os-card.os-panel:hover { transform: none; }
+.os-form .form-select {
+  background-color: var(--os-surface-2);
+  border-color: var(--os-border);
+  color: var(--os-text);
+}
+.os-form .form-select:focus,
+.os-form .form-check-input:focus {
+  border-color: var(--os-accent);
+  box-shadow: 0 0 0 .2rem var(--os-accent-dim);
+}
+.os-form .form-select.is-invalid { border-color: #dc3545; }
+.os-form .form-check-input:checked {
+  background-color: var(--os-accent-strong);
+  border-color: var(--os-accent-strong);
+}
+.os-table {
+  --bs-table-bg: transparent;
+  --bs-table-border-color: var(--os-border);
+}
+.os-table thead th {
+  color: var(--os-muted);
+  font-size: .75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+}
+.os-table tbody td { padding-block: .85rem; }
+.os-icon-box.os-icon-sm { width: 44px; height: 44px; font-size: 1.3rem; }
+.pagination {
+  --bs-pagination-bg: var(--os-surface-2);
+  --bs-pagination-border-color: var(--os-border);
+  --bs-pagination-color: var(--os-accent);
+  --bs-pagination-disabled-bg: var(--os-surface);
+  --bs-pagination-disabled-border-color: var(--os-border);
+  --bs-pagination-active-bg: var(--os-accent);
+  --bs-pagination-active-border-color: var(--os-accent);
+  --bs-pagination-active-color: #0b1015;
+}

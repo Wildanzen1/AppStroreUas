@@ -1,11 +1,24 @@
 <x-admin-layout title="Admin Dashboard">
-    @if(session('success'))
-        <div class="alert alert-success border-0">{{ session('success') }}</div>
-    @endif
+    @php
+        $tone = fn ($name) => match ($name) {
+            'Developer' => 'teal',
+            'Productivity' => 'violet',
+            'Multimedia' => 'rose',
+            'Graphics & Design' => 'amber',
+            'Security' => 'green',
+            default => 'blue',
+        };
+        $filtering = request()->filled('q') || request()->filled('status');
+    @endphp
 
-    <div class="mb-4">
-        <h1 class="section-title fs-2 mb-1">Admin dashboard</h1>
-        <p class="text-muted-custom small mb-0">Manage apps and review requests.</p>
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+        <div>
+            <h1 class="section-title fs-2 mb-1">Admin dashboard</h1>
+            <p class="text-muted-custom small mb-0">Add, edit, and remove the apps in your store.</p>
+        </div>
+        <a href="{{ route('admin.applications.create') }}" class="btn btn-accent rounded-pill px-4">
+            <i class="bi bi-plus-lg me-1"></i>Add app
+        </a>
     </div>
 
     <div class="row g-3 mb-5">
@@ -13,72 +26,112 @@
             ['Users', $totalUsers],
             ['Applications', $totalApplications],
             ['Published', $publishedApplications],
+            ['Drafts', $draftApplications],
             ['Categories', $totalCategories],
             ['Downloads', $totalDownloads],
-            ['Requests', $appRequests->count()],
-        ] as $stat)
+        ] as [$label, $value])
             <div class="col-6 col-md-4 col-lg-2">
-                <div class="card os-card p-3">
-                    <div class="os-meta-label">{{ $stat[0] }}</div>
-                    <div class="fs-3 fw-bold text-accent">{{ $stat[1] }}</div>
+                <div class="card os-card p-3 h-100">
+                    <div class="os-meta-label">{{ $label }}</div>
+                    <div class="fs-3 fw-bold text-accent">{{ number_format($value) }}</div>
                 </div>
             </div>
         @endforeach
     </div>
 
     <section>
-        <h2 class="section-title fs-4 mb-3">App requests</h2>
-        <div class="card os-card p-4">
-            @forelse($appRequests as $requestItem)
-                <div class="review-item d-flex flex-wrap justify-content-between align-items-center gap-3 py-3">
-                    <div>
-                        <strong class="small">{{ $requestItem->name }}</strong>
-                        <p class="small text-muted-custom mb-0">{{ $requestItem->details }} · {{ $requestItem->user->name ?? 'User' }}</p>
-                    </div>
-                    <div class="d-flex align-items-center gap-2">
-                        <span class="badge {{ $requestItem->status === 'approved' ? 'text-bg-success' : ($requestItem->status === 'rejected' ? 'text-bg-danger' : 'text-bg-secondary') }}">
-                            {{ ucfirst($requestItem->status) }}
-                        </span>
-                        @foreach(['approved' => 'Approve', 'rejected' => 'Reject', 'pending' => 'Pending'] as $status => $label)
-                            <form method="POST" action="{{ route('admin.requests.update', $requestItem) }}">
-                                @csrf
-                                @method('PATCH')
-                                <input type="hidden" name="status" value="{{ $status }}">
-                                <button type="submit" class="btn btn-sm btn-outline-accent">{{ $label }}</button>
-                            </form>
-                        @endforeach
-                    </div>
-                </div>
-            @empty
-                <p class="text-muted-custom small mb-0">No app requests yet.</p>
-            @endforelse
-        </div>
-    </section>
-
-    <section class="mt-5">
         <h2 class="section-title fs-4 mb-3">Applications</h2>
-        <div class="card os-card p-4">
+        <div class="card os-card os-panel p-3 p-md-4">
+            <form method="GET" action="{{ route('admin.dashboard') }}" class="os-form row g-2 mb-3">
+                <div class="col-12 col-md">
+                    <input type="search" name="q" value="{{ request('q') }}" class="form-control"
+                           placeholder="Search apps..." aria-label="Search apps">
+                </div>
+                <div class="col-8 col-md-3">
+                    <select name="status" class="form-select" aria-label="Filter by status">
+                        <option value="">All statuses</option>
+                        <option value="published" @selected(request('status') === 'published')>Published</option>
+                        <option value="draft" @selected(request('status') === 'draft')>Draft</option>
+                    </select>
+                </div>
+                <div class="col-4 col-md-auto">
+                    <button type="submit" class="btn btn-outline-accent w-100">Filter</button>
+                </div>
+            </form>
+
             <div class="table-responsive">
-                <table class="table table-dark table-borderless align-middle mb-0">
+                <table class="table os-table align-middle mb-0">
                     <thead>
-                        <tr class="text-muted-custom small text-uppercase">
-                            <th>App</th><th>Category</th><th>Version</th><th>Downloads</th><th>Status</th><th>Action</th>
+                        <tr>
+                            <th>App</th><th>Category</th><th>Version</th><th>Downloads</th><th>Status</th>
+                            <th class="text-end">Actions</th>
                         </tr>
                     </thead>
                     <tbody>
-                        @foreach(\App\Models\Application::with('category')->latest()->get() as $app)
+                        @forelse($applications as $app)
                             <tr>
-                                <td class="py-3"><strong class="small">{{ $app->name }}</strong></td>
-                                <td class="py-3 text-muted-custom small">{{ $app->category->name ?? '-' }}</td>
-                                <td class="py-3 text-muted-custom small">v{{ $app->version }}</td>
-                                <td class="py-3 text-muted-custom small">{{ number_format($app->downloads_count) }}</td>
-                                <td class="py-3"><span class="badge {{ $app->status === 'published' ? 'text-bg-success' : 'text-bg-secondary' }}">{{ ucfirst($app->status) }}</span></td>
-                                <td class="py-3"><a href="{{ route('admin.applications.edit', $app) }}" class="btn btn-sm btn-outline-accent">Edit</a></td>
+                                <td>
+                                    <div class="d-flex align-items-center gap-3">
+                                        @if($app->cover_image)
+                                            <img src="{{ asset('storage/'.$app->cover_image) }}" alt=""
+                                                 class="rounded-3 flex-shrink-0 object-fit-cover" style="width:44px;height:44px;">
+                                        @else
+                                            <div class="os-icon-box os-icon-sm tone-{{ $tone($app->category->name ?? '') }}">
+                                                <i class="bi bi-box"></i>
+                                            </div>
+                                        @endif
+                                        <div>
+                                            <div class="fw-bold small">{{ $app->name }}</div>
+                                            <div class="text-muted-custom" style="font-size:.75rem">
+                                                {{ $app->developer ?: 'Unknown developer' }} · {{ $app->platform }}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="text-muted-custom small">{{ $app->category->name ?? '-' }}</td>
+                                <td class="text-muted-custom small">v{{ $app->version }}</td>
+                                <td class="text-muted-custom small">{{ number_format($app->downloads_count) }}</td>
+                                <td>
+                                    <span class="badge rounded-pill {{ $app->status === 'published' ? 'text-bg-success' : 'text-bg-secondary' }}">
+                                        {{ ucfirst($app->status) }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <div class="d-flex justify-content-end gap-2">
+                                        @if($app->status === 'published')
+                                            <a href="{{ route('applications.show', $app->slug) }}" class="btn btn-sm btn-outline-secondary"
+                                               title="View in store" aria-label="View {{ $app->name }} in store">
+                                                <i class="bi bi-eye"></i>
+                                            </a>
+                                        @endif
+                                        <a href="{{ route('admin.applications.edit', $app) }}" class="btn btn-sm btn-outline-accent"
+                                           title="Edit" aria-label="Edit {{ $app->name }}">
+                                            <i class="bi bi-pencil-square"></i>
+                                        </a>
+                                        <button type="button" class="btn btn-sm btn-outline-danger"
+                                                data-bs-toggle="modal" data-bs-target="#deleteModal"
+                                                data-delete-name="{{ $app->name }}"
+                                                data-delete-url="{{ route('admin.applications.destroy', $app) }}"
+                                                title="Delete" aria-label="Delete {{ $app->name }}">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </div>
+                                </td>
                             </tr>
-                        @endforeach
+                        @empty
+                            <tr>
+                                <td colspan="6" class="text-center text-muted-custom small py-5">
+                                    {{ $filtering ? 'No apps match your filter.' : 'No apps yet. Click "Add app" to create the first one.' }}
+                                </td>
+                            </tr>
+                        @endforelse
                     </tbody>
                 </table>
             </div>
+
+            @if($applications->hasPages())
+                <div class="mt-3">{{ $applications->links('pagination::bootstrap-5') }}</div>
+            @endif
         </div>
     </section>
 </x-admin-layout>

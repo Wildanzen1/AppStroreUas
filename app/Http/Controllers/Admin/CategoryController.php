@@ -36,7 +36,7 @@ class CategoryController extends Controller
         Category::create($data);
 
         return redirect()->route('admin.categories.index')
-            ->with('success', 'Kategori berhasil ditambahkan.');
+            ->with('success', 'Category added.');
     }
 
     public function edit(Category $category)
@@ -55,18 +55,18 @@ class CategoryController extends Controller
         $category->update($data);
 
         return redirect()->route('admin.categories.index')
-            ->with('success', 'Kategori berhasil diperbarui.');
+            ->with('success', 'Category updated.');
     }
 
     public function destroy(Category $category)
     {
         if ($category->applications()->exists()) {
-            return back()->with('error', 'Kategori masih dipakai oleh aplikasi, tidak bisa dihapus.');
+            return back()->with('error', 'This category still has apps, so it cannot be deleted.');
         }
 
         $category->delete();
 
-        return back()->with('success', 'Kategori berhasil dihapus.');
+        return back()->with('success', 'Category deleted.');
     }
 
     private function validated(Request $request, ?Category $category = null): array
