@@ -24,7 +24,6 @@
                     <tr>
                         <th class="text-left px-6 py-3">Aplikasi</th>
                         <th class="text-left px-6 py-3">Kategori</th>
-                        <th class="text-left px-6 py-3">Harga</th>
                         <th class="text-left px-6 py-3">Status</th>
                         <th class="text-left px-6 py-3">Unduhan</th>
                         <th class="px-6 py-3 text-right">Aksi</th>
@@ -49,9 +48,6 @@
                                 </div>
                             </td>
                             <td class="px-6 py-4 text-slate-600">{{ $app->category->name ?? '-' }}</td>
-                            <td class="px-6 py-4 font-medium">
-                                {{ $app->is_free ? 'Gratis' : 'Rp '.number_format($app->price, 0, ',', '.') }}
-                            </td>
                             <td class="px-6 py-4">
                                 <span class="px-2.5 py-1 rounded-full text-xs font-semibold
                                     {{ $app->status === 'published' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700' }}">

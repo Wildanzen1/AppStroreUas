@@ -24,17 +24,17 @@ class ApplicationController extends Controller
             });
         }
 
-        if ($request->filter === 'free') {
-            $query->where('is_free', true);
+        $sort = $request->get('sort', 'popular');
+
+        if ($sort === 'updated') {
+            $query->orderByDesc('updated_at');
+        } elseif ($sort === 'recent') {
+            $query->orderByDesc('created_at');
+        } else {
+            $query->orderByDesc('downloads_count');
         }
 
-        if ($request->filter === 'premium') {
-            $query->where('is_free', false);
-        }
-
-        $applications = $query->latest()
-            ->paginate(12)
-            ->withQueryString();
+        $applications = $query->paginate(12)->withQueryString();
 
         $categories = Category::where('is_active', true)
             ->orderBy('name')
@@ -46,6 +46,29 @@ class ApplicationController extends Controller
         ));
     }
 
+    public function search(Request $request)
+    {
+        $apps = Application::with(['category', 'reviews'])
+            ->where('status', 'published')
+            ->orderBy('name')
+            ->get()
+            ->map(function ($app) {
+                return [
+                    'id' => $app->id,
+                    'slug' => $app->slug,
+                    'name' => $app->name,
+                    'category' => $app->category->name ?? 'Other',
+                    'short' => $app->short_description,
+                    'rating' => round($app->reviews->avg('rating') ?: 0, 1),
+                    'platform' => $app->platform,
+                ];
+            });
+
+        $categories = Category::where('is_active', true)->orderBy('name')->get();
+
+        return view('applications.search', compact('apps', 'categories'));
+    }
+
     public function show(Application $application)
 {
     abort_unless($application->status === 'published', 404);
@@ -54,25 +77,30 @@ class ApplicationController extends Controller
 
     $user = auth()->user();
     $owned = false;
-    $pending = null;
     $myReview = null;
 
     if ($user && $user->role === 'user') {
         $owned = $user->ownsApplication($application);
-
-        if (! $application->is_free) {
-            $pending = $user->purchases()
-                ->where('application_id', $application->id)
-                ->where('status', 'pending')
-                ->latest()
-                ->first();
-        }
-
         $myReview = $application->reviews->firstWhere('user_id', $user->id);
     }
 
+    $related = Application::where('status', 'published')
+        ->where('category_id', $application->category_id)
+        ->whereKeyNot($application->id)
+        ->latest()
+        ->take(4)
+        ->get();
+
+    if ($related->isEmpty()) {
+        $related = Application::where('status', 'published')
+            ->whereKeyNot($application->id)
+            ->latest()
+            ->take(4)
+            ->get();
+    }
+
     return view('applications.show', compact(
-        'application', 'owned', 'pending', 'myReview'
+        'application', 'owned', 'myReview', 'related'
     ));
 }
 }

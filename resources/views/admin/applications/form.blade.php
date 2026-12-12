@@ -5,7 +5,6 @@
 <x-admin-layout :title="$isEdit ? 'Edit Aplikasi' : 'Tambah Aplikasi'">
     <form method="POST" enctype="multipart/form-data"
           action="{{ $isEdit ? route('admin.applications.update', $application) : route('admin.applications.store') }}"
-          x-data="{ free: {{ old('is_free', $application->is_free) ? 'true' : 'false' }} }"
           class="grid lg:grid-cols-3 gap-6">
         @csrf
         @if($isEdit) @method('PUT') @endif
@@ -74,7 +73,7 @@
         {{-- Kolom kanan --}}
         <div class="space-y-6">
             <div class="bg-white border border-slate-200 rounded-2xl shadow-sm p-6 space-y-5">
-                <h2 class="font-bold text-slate-900">Publikasi & Harga</h2>
+                <h2 class="font-bold text-slate-900">Publikasi</h2>
 
                 <div>
                     <label class="block text-sm font-semibold text-slate-700">Status</label>
@@ -85,16 +84,23 @@
                     @error('status') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
                 </div>
 
-                <label class="flex items-center gap-3">
-                    <input type="checkbox" name="is_free" value="1" x-model="free"
-                           class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">
-                    <span class="text-sm text-slate-700">Aplikasi gratis</span>
-                </label>
+            </div>
 
-                <div x-show="!free" x-cloak>
-                    <label class="block text-sm font-semibold text-slate-700">Harga (Rp)</label>
-                    <input type="number" name="price" min="0" value="{{ old('price', $application->price) }}" class="{{ $input }}">
-                    @error('price') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
+            <div class="bg-white border border-slate-200 rounded-2xl shadow-sm p-6 space-y-5">
+                <h2 class="font-bold text-slate-900">Project links</h2>
+
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700">Website URL</label>
+                    <input type="url" name="homepage" value="{{ old('homepage', $application->homepage) }}"
+                           placeholder="https://example.com" class="{{ $input }}">
+                    @error('homepage') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
+                </div>
+
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700">Source code URL</label>
+                    <input type="url" name="source" value="{{ old('source', $application->source) }}"
+                           placeholder="https://github.com/user/repo" class="{{ $input }}">
+                    @error('source') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
                 </div>
             </div>
 

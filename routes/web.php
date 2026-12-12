@@ -1,13 +1,13 @@
-
 <?php
 
 use Illuminate\Support\Facades\Route;
 
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ApplicationController;
-use App\Http\Controllers\User\PurchaseController;
 use App\Http\Controllers\User\DownloadController;
 use App\Http\Controllers\User\ReviewController;
+use App\Http\Controllers\User\AppRequestController;
+use App\Http\Controllers\Admin\AppRequestController as AdminAppRequestController;
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\ApplicationController as AdminApplicationController;
@@ -37,6 +37,8 @@ Route::get('/applications/{application:slug}', [
     ApplicationController::class,
     'show'
 ])->name('applications.show');
+
+Route::get('/search', [ApplicationController::class, 'search'])->name('search');
 
 
 // ==========================================
@@ -74,6 +76,10 @@ Route::middleware(['auth', 'role:admin'])
         Route::resource('applications', AdminApplicationController::class)
             ->except(['show']);
 
+        // App requests
+        Route::patch('/requests/{appRequest}', [AdminAppRequestController::class, 'update'])
+            ->name('requests.update');
+
     });
 
 
@@ -92,19 +98,16 @@ Route::middleware(['auth', 'role:user'])
             'index'
         ])->name('dashboard');
 
+        Route::post('/requests', [AppRequestController::class, 'store'])
+            ->name('requests.store');
+
     });
 
 // ==========================================
-// AKSI USER (beli, unduh, ulasan)
+// AKSI USER (unduh, ulasan)
 // ==========================================
 
 Route::middleware(['auth', 'role:user'])->group(function () {
-
-    Route::post('/applications/{application:slug}/purchase', [PurchaseController::class, 'store'])
-        ->name('applications.purchase');
-
-    Route::post('/purchases/{purchase}/pay', [PurchaseController::class, 'pay'])
-        ->name('purchases.pay');
 
     Route::get('/applications/{application:slug}/download', DownloadController::class)
         ->name('applications.download');

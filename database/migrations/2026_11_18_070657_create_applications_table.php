@@ -25,9 +25,6 @@ return new class extends Migration
             $table->string('short_description', 255)->nullable();
             $table->longText('description')->nullable();
 
-            $table->unsignedBigInteger('price')->default(0);
-            $table->boolean('is_free')->default(false);
-
             $table->string('cover_image')->nullable();
             $table->string('file_path')->nullable();
 

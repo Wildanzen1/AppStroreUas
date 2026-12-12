@@ -17,8 +17,8 @@ class Application extends Model
         'platform',
         'short_description',
         'description',
-        'price',
-        'is_free',
+        'homepage',
+        'source',
         'cover_image',
         'file_path',
         'status',
@@ -28,8 +28,6 @@ class Application extends Model
     protected function casts(): array
     {
         return [
-            'price' => 'integer',
-            'is_free' => 'boolean',
             'downloads_count' => 'integer',
         ];
     }
@@ -37,11 +35,6 @@ class Application extends Model
     public function category(): BelongsTo
     {
         return $this->belongsTo(Category::class);
-    }
-
-    public function purchases(): HasMany
-    {
-        return $this->hasMany(Purchase::class);
     }
 
     public function files(): HasMany

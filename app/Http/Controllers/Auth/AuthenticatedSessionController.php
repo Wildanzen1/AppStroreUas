@@ -14,9 +14,13 @@ class AuthenticatedSessionController extends Controller
     /**
      * Display the login view.
      */
-    public function create(): View
+    public function create(Request $request): View
     {
-        return view('auth.login');
+        if ($request->filled('redirect')) {
+            $request->session()->put('url.intended', $request->input('redirect'));
+        }
+
+        return view('auth.login', ['redirect' => $request->input('redirect')]);
     }
 
     /**

@@ -22,9 +22,14 @@ class User extends Authenticatable
      *
      * @return array<string, string>
      */
-    public function purchases()
+    public function downloads()
 {
-    return $this->hasMany(\App\Models\Purchase::class);
+    return $this->hasMany(\App\Models\Download::class);
+}
+
+public function appRequests()
+{
+    return $this->hasMany(\App\Models\AppRequest::class);
 }
 
 public function reviews()
@@ -45,11 +50,7 @@ public function isAdmin(): bool
     }
 public function ownsApplication(\App\Models\Application $application): bool
 {
-    return $application->is_free
-        || $this->purchases()
-            ->where('application_id', $application->id)
-            ->where('status', 'paid')
-            ->exists();
+    return true;
 }
 }   
 

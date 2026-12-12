@@ -20,5 +20,16 @@ class AdminUserSeeder extends Seeder
             'role' => 'admin',
             'email_verified_at' => now(),
         ])->save();
+
+        $user = User::firstOrNew([
+            'email' => 'user@appstore.test',
+        ]);
+
+        $user->forceFill([
+            'name' => 'Demo User',
+            'password' => Hash::make('User12345!'),
+            'role' => 'user',
+            'email_verified_at' => now(),
+        ])->save();
     }
 }

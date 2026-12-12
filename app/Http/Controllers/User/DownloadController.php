@@ -4,6 +4,7 @@ namespace App\Http\Controllers\User;
 
 use App\Http\Controllers\Controller;
 use App\Models\Application;
+use App\Models\Download;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -16,12 +17,17 @@ class DownloadController extends Controller
         abort_unless(
             $request->user()->ownsApplication($application),
             403,
-            'Kamu belum membeli aplikasi ini.'
+            'You do not have access to this app.'
         );
 
         if (! $application->file_path || ! Storage::disk('local')->exists($application->file_path)) {
-            return back()->with('error', 'File aplikasi belum tersedia.');
+            return back()->with('error', 'The app file is not available yet.');
         }
+
+        Download::firstOrCreate([
+            'user_id' => $request->user()->id,
+            'application_id' => $application->id,
+        ]);
 
         $application->increment('downloads_count');
 

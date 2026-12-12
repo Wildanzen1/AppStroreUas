@@ -18,12 +18,12 @@ class ReviewController extends Controller
         abort_unless(
             $user->ownsApplication($application),
             403,
-            'Kamu harus memiliki aplikasi ini untuk memberi ulasan.'
+            'You must have access to this app to post a review.'
         );
 
         $data = $request->validate([
             'rating' => ['required', 'integer', 'between:1,5'],
-            'comment' => ['nullable', 'string', 'max:1000'],
+            'comment' => ['required', 'string', 'min:3', 'max:1000'],
         ]);
 
         Review::updateOrCreate(
@@ -32,6 +32,6 @@ class ReviewController extends Controller
         );
 
         return redirect()->route('applications.show', $application->slug)
-            ->with('success', 'Ulasan kamu tersimpan.');
+            ->with('success', 'Your review has been saved.');
     }
 }

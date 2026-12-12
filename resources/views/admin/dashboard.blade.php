@@ -1,197 +1,84 @@
+<x-admin-layout title="Admin Dashboard">
+    @if(session('success'))
+        <div class="alert alert-success border-0">{{ session('success') }}</div>
+    @endif
 
-<x-admin-layout title="Dashboard">
-
-    <x-slot name="header">
-        <div class="flex items-center justify-between">
-            <div>
-                <h2 class="text-2xl font-bold text-gray-800">
-                    Admin Dashboard
-                </h2>
-                <p class="text-sm text-gray-500 mt-1">
-                    Selamat datang kembali, Administrator.
-                </p>
-            </div>
-
-            <span class="px-4 py-2 bg-indigo-100 text-indigo-700 rounded-lg text-sm font-semibold">
-                Administrator
-            </span>
-        </div>
-    </x-slot>
-
-    <div class="py-8 bg-gray-50 min-h-screen">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-
-            {{-- Statistik --}}
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-
-                <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
-                    <div class="flex justify-between items-center">
-                        <p class="text-gray-500 text-sm">Total Pengguna</p>
-                        <span class="text-indigo-600 text-xl">♙</span>
-                    </div>
-                    <h3 class="text-3xl font-bold mt-3">
-                        {{ number_format($totalUsers) }}
-                    </h3>
-                    <p class="text-xs text-gray-400 mt-2">Pengguna terdaftar</p>
-                </div>
-
-                <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
-                    <div class="flex justify-between items-center">
-                        <p class="text-gray-500 text-sm">Total Aplikasi</p>
-                        <span class="text-blue-600 text-xl">▣</span>
-                    </div>
-                    <h3 class="text-3xl font-bold mt-3">
-                        {{ number_format($totalApplications) }}
-                    </h3>
-                    <p class="text-xs text-gray-400 mt-2">
-                        {{ $publishedApplications }} aplikasi dipublikasikan
-                    </p>
-                </div>
-
-                <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
-                    <div class="flex justify-between items-center">
-                        <p class="text-gray-500 text-sm">Total Transaksi</p>
-                        <span class="text-orange-500 text-xl">▤</span>
-                    </div>
-                    <h3 class="text-3xl font-bold mt-3">
-                        {{ number_format($totalTransactions) }}
-                    </h3>
-                    <p class="text-xs text-gray-400 mt-2">
-                        {{ $pendingTransactions }} menunggu pembayaran
-                    </p>
-                </div>
-
-                <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
-                    <div class="flex justify-between items-center">
-                        <p class="text-gray-500 text-sm">Pendapatan</p>
-                        <span class="text-green-600 text-xl">Rp</span>
-                    </div>
-                    <h3 class="text-2xl font-bold mt-3">
-                        Rp {{ number_format($totalRevenue, 0, ',', '.') }}
-                    </h3>
-                    <p class="text-xs text-gray-400 mt-2">
-                        Dari transaksi berhasil
-                    </p>
-                </div>
-
-            </div>
-
-            {{-- Informasi --}}
-            <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 mt-7">
-
-                <div class="lg:col-span-2 bg-white rounded-xl border border-gray-100 shadow-sm p-6">
-                    <h3 class="font-bold text-lg text-gray-800">
-                        Aktivitas Transaksi Terbaru
-                    </h3>
-
-                    <p class="text-sm text-gray-500 mt-1 mb-6">
-                        Daftar transaksi terbaru dari pelanggan.
-                    </p>
-
-                    <div class="overflow-x-auto">
-                        <table class="w-full text-sm text-left">
-
-                            <thead>
-                                <tr class="border-b text-gray-500">
-                                    <th class="py-3 pr-4">Pelanggan</th>
-                                    <th class="py-3 pr-4">Aplikasi</th>
-                                    <th class="py-3 pr-4">Harga</th>
-                                    <th class="py-3">Status</th>
-                                </tr>
-                            </thead>
-
-                            <tbody>
-                                @forelse($recentPurchases as $purchase)
-                                    <tr class="border-b last:border-0">
-                                        <td class="py-4 pr-4 font-medium">
-                                            {{ $purchase->user->name ?? 'Pengguna' }}
-                                        </td>
-
-                                        <td class="py-4 pr-4">
-                                            {{ $purchase->application->name ?? 'Aplikasi dihapus' }}
-                                        </td>
-
-                                        <td class="py-4 pr-4 whitespace-nowrap">
-                                            Rp {{ number_format($purchase->gross_amount, 0, ',', '.') }}
-                                        </td>
-
-                                        <td class="py-4">
-                                            @php
-                                                $statusColors = [
-                                                    'paid' => 'bg-green-100 text-green-700',
-                                                    'pending' => 'bg-yellow-100 text-yellow-700',
-                                                    'failed' => 'bg-red-100 text-red-700',
-                                                    'expired' => 'bg-gray-100 text-gray-600',
-                                                    'refunded' => 'bg-purple-100 text-purple-700',
-                                                ];
-                                            @endphp
-
-                                            <span class="px-3 py-1 rounded-full text-xs font-semibold {{ $statusColors[$purchase->status] ?? 'bg-gray-100 text-gray-600' }}">
-                                                {{ ucfirst($purchase->status) }}
-                                            </span>
-                                        </td>
-                                    </tr>
-                                @empty
-                                    <tr>
-                                        <td colspan="4" class="py-8 text-center text-gray-400">
-                                            Belum ada transaksi.
-                                        </td>
-                                    </tr>
-                                @endforelse
-                            </tbody>
-
-                        </table>
-                    </div>
-                </div>
-
-                {{-- Ringkasan --}}
-                <div class="bg-white rounded-xl border border-gray-100 shadow-sm p-6">
-                    <h3 class="font-bold text-lg text-gray-800">
-                        Ringkasan Website
-                    </h3>
-
-                    <div class="mt-6 space-y-5">
-
-                        <div>
-                            <p class="text-sm text-gray-500">
-                                Total Kategori
-                            </p>
-                            <h3 class="text-2xl font-bold mt-1">
-                                {{ $totalCategories }}
-                            </h3>
-                        </div>
-
-                        <div class="border-t pt-5">
-                            <p class="text-sm text-gray-500">
-                                Aplikasi Dipublikasikan
-                            </p>
-                            <h3 class="text-2xl font-bold mt-1 text-green-600">
-                                {{ $publishedApplications }}
-                            </h3>
-                        </div>
-
-                        <div class="border-t pt-5">
-                            <p class="text-sm text-gray-500">
-                                Transaksi Menunggu
-                            </p>
-                            <h3 class="text-2xl font-bold mt-1 text-orange-500">
-                                {{ $pendingTransactions }}
-                            </h3>
-                        </div>
-
-                        <div class="border-t pt-5">
-                            <a href="{{ route('applications.index') }}"
-                               class="block text-center bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg py-3 font-semibold transition">
-                                Lihat Marketplace
-                            </a>
-                        </div>
-
-                    </div>
-                </div>
-
-            </div>
-
-        </div>
+    <div class="mb-4">
+        <h1 class="section-title fs-2 mb-1">Admin dashboard</h1>
+        <p class="text-muted-custom small mb-0">Manage apps and review requests.</p>
     </div>
 
+    <div class="row g-3 mb-5">
+        @foreach([
+            ['Users', $totalUsers],
+            ['Applications', $totalApplications],
+            ['Published', $publishedApplications],
+            ['Categories', $totalCategories],
+            ['Downloads', $totalDownloads],
+            ['Requests', $appRequests->count()],
+        ] as $stat)
+            <div class="col-6 col-md-4 col-lg-2">
+                <div class="card os-card p-3">
+                    <div class="os-meta-label">{{ $stat[0] }}</div>
+                    <div class="fs-3 fw-bold text-accent">{{ $stat[1] }}</div>
+                </div>
+            </div>
+        @endforeach
+    </div>
+
+    <section>
+        <h2 class="section-title fs-4 mb-3">App requests</h2>
+        <div class="card os-card p-4">
+            @forelse($appRequests as $requestItem)
+                <div class="review-item d-flex flex-wrap justify-content-between align-items-center gap-3 py-3">
+                    <div>
+                        <strong class="small">{{ $requestItem->name }}</strong>
+                        <p class="small text-muted-custom mb-0">{{ $requestItem->details }} · {{ $requestItem->user->name ?? 'User' }}</p>
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="badge {{ $requestItem->status === 'approved' ? 'text-bg-success' : ($requestItem->status === 'rejected' ? 'text-bg-danger' : 'text-bg-secondary') }}">
+                            {{ ucfirst($requestItem->status) }}
+                        </span>
+                        @foreach(['approved' => 'Approve', 'rejected' => 'Reject', 'pending' => 'Pending'] as $status => $label)
+                            <form method="POST" action="{{ route('admin.requests.update', $requestItem) }}">
+                                @csrf
+                                @method('PATCH')
+                                <input type="hidden" name="status" value="{{ $status }}">
+                                <button type="submit" class="btn btn-sm btn-outline-accent">{{ $label }}</button>
+                            </form>
+                        @endforeach
+                    </div>
+                </div>
+            @empty
+                <p class="text-muted-custom small mb-0">No app requests yet.</p>
+            @endforelse
+        </div>
+    </section>
+
+    <section class="mt-5">
+        <h2 class="section-title fs-4 mb-3">Applications</h2>
+        <div class="card os-card p-4">
+            <div class="table-responsive">
+                <table class="table table-dark table-borderless align-middle mb-0">
+                    <thead>
+                        <tr class="text-muted-custom small text-uppercase">
+                            <th>App</th><th>Category</th><th>Version</th><th>Downloads</th><th>Status</th><th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach(\App\Models\Application::with('category')->latest()->get() as $app)
+                            <tr>
+                                <td class="py-3"><strong class="small">{{ $app->name }}</strong></td>
+                                <td class="py-3 text-muted-custom small">{{ $app->category->name ?? '-' }}</td>
+                                <td class="py-3 text-muted-custom small">v{{ $app->version }}</td>
+                                <td class="py-3 text-muted-custom small">{{ number_format($app->downloads_count) }}</td>
+                                <td class="py-3"><span class="badge {{ $app->status === 'published' ? 'text-bg-success' : 'text-bg-secondary' }}">{{ ucfirst($app->status) }}</span></td>
+                                <td class="py-3"><a href="{{ route('admin.applications.edit', $app) }}" class="btn btn-sm btn-outline-accent">Edit</a></td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
 </x-admin-layout>

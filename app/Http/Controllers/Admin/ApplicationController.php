@@ -33,7 +33,6 @@ class ApplicationController extends Controller
                 'version' => '1.0.0',
                 'platform' => 'Windows',
                 'status' => 'draft',
-                'price' => 0,
             ]),
             'categories' => Category::orderBy('name')->get(),
             'platforms' => self::PLATFORMS,
@@ -79,10 +78,6 @@ class ApplicationController extends Controller
 
     public function destroy(Application $application)
     {
-        if ($application->purchases()->exists()) {
-            return back()->with('error', 'Aplikasi sudah punya transaksi. Ubah status ke Draft saja.');
-        }
-
         if ($application->cover_image) {
             Storage::disk('public')->delete($application->cover_image);
         }
@@ -105,19 +100,12 @@ class ApplicationController extends Controller
             'platform' => ['required', Rule::in(self::PLATFORMS)],
             'short_description' => ['nullable', 'string', 'max:255'],
             'description' => ['nullable', 'string'],
-            'price' => ['nullable', 'integer', 'min:0'],
+            'homepage' => ['nullable', 'url', 'max:255'],
+            'source' => ['nullable', 'url', 'max:255'],
             'status' => ['required', Rule::in(['draft', 'published'])],
             'cover_image' => ['nullable', 'image', 'max:2048'],
             'app_file' => ['nullable', 'file', 'max:512000'],
         ]);
-
-        $data['is_free'] = $request->boolean('is_free');
-        $data['price'] = $data['is_free'] ? 0 : (int) ($data['price'] ?? 0);
-
-        if (! $data['is_free'] && $data['price'] < 1) {
-            back()->withInput()->withErrors(['price' => 'Harga wajib diisi untuk aplikasi premium.'])
-                ->throwResponse();
-        }
 
         return $data;
     }

@@ -3,53 +3,22 @@
 namespace App\Http\Controllers\User;
 
 use App\Http\Controllers\Controller;
-use App\Models\Application;
-use Illuminate\Support\Facades\Auth;
+use Illuminate\Http\Request;
+use Illuminate\View\View;
 
 class DashboardController extends Controller
 {
-    public function index()
+    public function index(Request $request): View
     {
-        $user = Auth::user();
+        $user = $request->user();
 
-        $totalPurchases = $user->purchases()
-            ->where('status', 'paid')
-            ->count();
-
-        $pendingPurchases = $user->purchases()
-            ->where('status', 'pending')
-            ->count();
-
-        $recentPurchases = $user->purchases()
-            ->with('application')
+        $downloads = $user->downloads()
+            ->with('application.category')
             ->latest()
-            ->take(5)
             ->get();
 
-        // Aplikasi yang dimiliki: semua yang gratis + yang sudah dibayar
-        $ownedQuery = Application::where('status', 'published')
-            ->where(function ($query) use ($user) {
-                $query->where('is_free', true)
-                    ->orWhereHas('purchases', function ($purchase) use ($user) {
-                        $purchase->where('user_id', $user->id)
-                            ->where('status', 'paid');
-                    });
-            });
+        $appRequests = $user->appRequests()->latest()->get();
 
-        $totalOwnedApplications = (clone $ownedQuery)->count();
-
-        $ownedApplications = (clone $ownedQuery)
-            ->with('category')
-            ->latest()
-            ->take(6)
-            ->get();
-
-        return view('user.dashboard', compact(
-            'totalOwnedApplications',
-            'totalPurchases',
-            'pendingPurchases',
-            'recentPurchases',
-            'ownedApplications'
-        ));
+        return view('user.dashboard', compact('downloads', 'appRequests'));
     }
 }
