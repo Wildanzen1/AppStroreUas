@@ -17,11 +17,15 @@ class Application extends Model
         'platform',
         'short_description',
         'description',
+        'whats_new',
+        'features',
+        'downloads',
+        'screenshots',
+        'logo',
         'homepage',
         'source',
         'cover_image',
         'file_path',
-        'status',
         'downloads_count',
     ];
 
@@ -29,6 +33,9 @@ class Application extends Model
     {
         return [
             'downloads_count' => 'integer',
+            'features' => 'array',
+            'downloads' => 'array',
+            'screenshots' => 'array',
         ];
     }
 

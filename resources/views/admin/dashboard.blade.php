@@ -70,10 +70,6 @@
                 </table>
             </div>
 
-            @if($applications->hasPages())
-                <div class="mt-3">{{ $applications->links('pagination::bootstrap-5') }}</div>
-            @endif
-
             {{-- Form tambah aplikasi, tetap dikirim ke admin.applications.store --}}
             <div id="app-form-panel" class="{{ $errors->any() ? '' : 'd-none' }} mt-4 border-top border-secondary pt-4">
                 @if($errors->any())
@@ -91,6 +87,66 @@
                     <button type="button" class="btn btn-outline-accent rounded-pill px-4 mt-3" id="cancel-app-form">Cancel</button>
                 </form>
             </div>
+        </div>
+    </section>
+
+    <section class="mt-5">
+        <h2 class="section-title fs-4 mb-3">Requested apps</h2>
+        <div class="card os-card p-4">
+            <div class="scroll-box">
+                @forelse($appRequests as $item)
+                    <div class="review-item d-flex flex-wrap justify-content-between align-items-center gap-3 py-3">
+                        <div><strong class="small">{{ $item->name }}</strong><p class="small text-muted-custom mb-0">{{ $item->details }} · {{ $item->user->name ?? 'User' }}</p></div>
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="badge {{ $item->status === 'approved' ? 'text-bg-success' : ($item->status === 'rejected' ? 'text-bg-danger' : 'text-bg-secondary') }}">{{ ucfirst($item->status) }}</span>
+                            @if($item->status === 'pending')
+                                @foreach(['approved'=>'Approve','rejected'=>'Reject'] as $status=>$label)
+                                    <form method="POST" action="{{ route('admin.requests.update', $item) }}">
+                                        @csrf @method('PATCH')
+                                        <input type="hidden" name="status" value="{{ $status }}">
+                                        <button class="btn btn-sm btn-outline-accent">{{ $label }}</button>
+                                    </form>
+                                @endforeach
+                            @else
+                                <form method="POST" action="{{ route('admin.requests.update', $item) }}">
+                                    @csrf @method('PATCH')
+                                    <input type="hidden" name="status" value="pending">
+                                    <button class="btn btn-sm btn-outline-accent">Reopen</button>
+                                </form>
+                            @endif
+                        </div>
+                    </div>
+                @empty
+                    <p class="text-muted-custom small mb-0">No requested apps yet.</p>
+                @endforelse
+            </div>
+        </div>
+    </section>
+
+    <section class="mt-5">
+        <h2 class="section-title fs-4 mb-3">Featured apps</h2>
+        <div class="card os-card p-4">
+            <p class="text-muted-custom small mb-3">Choose apps for Popular, Updated, and Recently Added.</p>
+            <form method="POST" action="{{ route('admin.featured.update') }}">
+                @csrf @method('PATCH')
+                <div class="scroll-box">
+                    @foreach($allApps as $item)
+                        <div class="review-item d-flex flex-wrap justify-content-between align-items-center gap-3 py-3">
+                            <div><strong class="small">{{ $item->name }}</strong><p class="small text-muted-custom mb-0">{{ $item->category->name ?? '' }}</p></div>
+                            <div class="d-flex gap-3">
+                                @foreach(['popular'=>'Popular','updated'=>'Updated','recent'=>'Recent'] as $key=>$label)
+                                    <label class="form-check-label small">
+                                        <input class="form-check-input" type="checkbox" name="{{ $key }}[]" value="{{ $item->id }}"
+                                            {{ $featured && is_array($featured->{$key}) && in_array($item->id, $featured->{$key}) ? 'checked' : '' }}>
+                                        {{ $label }}
+                                    </label>
+                                @endforeach
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+                <button type="submit" class="btn btn-accent rounded-pill px-4 mt-3">Save featured apps</button>
+            </form>
         </div>
     </section>
 

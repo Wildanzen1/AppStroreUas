@@ -57,20 +57,24 @@
                            class="os-tag">{{ $application->category->name ?? 'Other' }}</a>
                     </div>
                     <p class="text-muted-custom mb-2">{{ $application->short_description }}</p>
-                    <span class="text-muted-custom small"><i class="bi bi-people me-1"></i>Open source</span>
+                    @if($application->developer)
+                        <span class="text-muted-custom small"><i class="bi bi-person-badge me-1"></i>{{ $application->developer }}</span>
+                    @endif
                 </div>
                 <div class="col-md-4 text-md-end">
                     <div class="small text-muted-custom mb-2">Download for</div>
                     <div class="d-flex flex-wrap gap-2 justify-content-md-end">
-                        @auth
-                            <a href="{{ route('applications.download', $application->slug) }}" class="btn btn-sm btn-accent rounded-pill px-3">
-                                <i class="bi bi-download me-1"></i>{{ $application->platform }}
+                        @php
+                            $downloads = is_array($application->downloads) && count($application->downloads)
+                                ? $application->downloads
+                                : [['platform' => $application->platform, 'url' => route('applications.download', $application->slug)]];
+                        @endphp
+                        @foreach($downloads as $item)
+                            <a href="{{ auth()->check() ? $item['url'] : route('login', ['redirect' => url()->full()]) }}"
+                               class="btn btn-sm btn-accent rounded-pill px-3" download>
+                                <i class="bi bi-download me-1"></i>{{ $item['platform'] }}
                             </a>
-                        @else
-                            <a href="{{ route('login', ['redirect' => url()->full()]) }}" class="btn btn-sm btn-accent rounded-pill px-3">
-                                <i class="bi bi-download me-1"></i>{{ $application->platform }}
-                            </a>
-                        @endauth
+                        @endforeach
                     </div>
                 </div>
             </div>
@@ -78,33 +82,52 @@
             <div class="row g-3">
                 <div class="col-4"><div class="os-meta-label">Version</div><div class="os-meta-value">v{{ $application->version }}</div></div>
                 <div class="col-4"><div class="os-meta-label">Updated</div><div class="os-meta-value">{{ $application->updated_at->translatedFormat('d F Y') }}</div></div>
-                <div class="col-4"><div class="os-meta-label">Downloads</div><div class="os-meta-value">{{ number_format($application->downloads_count) }}</div></div>
+                <div class="col-4">
+                    <div class="os-meta-label">GitHub stars</div>
+                    <div class="os-meta-value">
+                        @if($stars !== null)
+                            <i class="bi bi-star-fill text-warning me-1"></i>{{ number_format($stars) }}
+                        @else
+                            <a href="{{ $application->source }}" target="_blank" rel="noopener noreferrer" class="text-accent text-decoration-none">
+                                <i class="bi bi-star me-1"></i>View on GitHub
+                            </a>
+                        @endif
+                    </div>
+                </div>
             </div>
         </section>
 
         <!-- Screenshots -->
         <section class="mt-5">
             <h2 class="section-title fs-4 mb-3">Screenshots</h2>
-            <div id="screenshotCarousel" class="carousel slide os-carousel" data-bs-ride="carousel">
-                <div class="carousel-indicators">
-                    <button type="button" data-bs-target="#screenshotCarousel" data-bs-slide-to="0" class="active" aria-current="true" aria-label="Slide 1"></button>
-                    <button type="button" data-bs-target="#screenshotCarousel" data-bs-slide-to="1" aria-label="Slide 2"></button>
-                    <button type="button" data-bs-target="#screenshotCarousel" data-bs-slide-to="2" aria-label="Slide 3"></button>
+            @php($shots = is_array($application->screenshots) ? $application->screenshots : [])
+            @if(count($shots))
+                <div id="screenshotCarousel" class="carousel slide os-carousel" data-bs-ride="carousel">
+                    <div class="carousel-indicators">
+                        @foreach($shots as $i => $src)
+                            <button type="button" data-bs-target="#screenshotCarousel" data-bs-slide-to="{{ $i }}"
+                                    class="{{ $i === 0 ? 'active' : '' }}" aria-label="Slide {{ $i + 1 }}"></button>
+                        @endforeach
+                    </div>
+                    <div class="carousel-inner">
+                        @foreach($shots as $i => $src)
+                            <div class="carousel-item {{ $i === 0 ? 'active' : '' }}">
+                                <img src="{{ asset('storage/'.$src) }}" class="d-block w-100 rounded-3" alt="Screenshot {{ $i + 1 }}">
+                            </div>
+                        @endforeach
+                    </div>
+                    <button class="carousel-control-prev" type="button" data-bs-target="#screenshotCarousel" data-bs-slide="prev">
+                        <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                        <span class="visually-hidden">Previous</span>
+                    </button>
+                    <button class="carousel-control-next" type="button" data-bs-target="#screenshotCarousel" data-bs-slide="next">
+                        <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                        <span class="visually-hidden">Next</span>
+                    </button>
                 </div>
-                <div class="carousel-inner">
-                    <div class="carousel-item active"><img src="{{ asset('img/Carousel/photocraft_carousel.png') }}" class="d-block w-100 rounded-3" alt="Screenshot 1"></div>
-                    <div class="carousel-item"><img src="{{ asset('img/Carousel/wordcraft_carousel.png') }}" class="d-block w-100 rounded-3" alt="Screenshot 2"></div>
-                    <div class="carousel-item"><img src="{{ asset('img/Carousel/spotube_carousel.png') }}" class="d-block w-100 rounded-3" alt="Screenshot 3"></div>
-                </div>
-                <button class="carousel-control-prev" type="button" data-bs-target="#screenshotCarousel" data-bs-slide="prev">
-                    <span class="carousel-control-prev-icon" aria-hidden="true"></span>
-                    <span class="visually-hidden">Previous</span>
-                </button>
-                <button class="carousel-control-next" type="button" data-bs-target="#screenshotCarousel" data-bs-slide="next">
-                    <span class="carousel-control-next-icon" aria-hidden="true"></span>
-                    <span class="visually-hidden">Next</span>
-                </button>
-            </div>
+            @else
+                <p class="text-muted-custom small mb-0">No screenshots yet.</p>
+            @endif
         </section>
 
         <!-- Description & features -->
@@ -114,15 +137,27 @@
                 <p class="text-muted-custom mb-0" style="white-space:pre-line;">{{ $application->description ?: $application->short_description }}</p>
             </div>
             <div class="col-lg-5">
-                    <h2 class="section-title fs-4 mb-3">Key features</h2>
-                    <ul class="list-unstyled text-muted-custom mb-0">
+                <h2 class="section-title fs-4 mb-3">Key features</h2>
+                <ul class="list-unstyled text-muted-custom mb-0">
+                    @forelse(($application->features ?? []) as $feature)
+                        <li class="mb-2"><i class="bi bi-check-circle-fill text-accent me-2"></i>{{ $feature }}</li>
+                    @empty
                         <li class="mb-2"><i class="bi bi-check-circle-fill text-accent me-2"></i>Available for {{ $application->platform }}</li>
                         <li class="mb-2"><i class="bi bi-check-circle-fill text-accent me-2"></i>Latest version {{ $application->version }}</li>
-                        <li class="mb-2"><i class="bi bi-check-circle-fill text-accent me-2"></i>Open source and ad-free</li>
-                        <li class="mb-0"><i class="bi bi-check-circle-fill text-accent me-2"></i>{{ number_format($application->downloads_count) }} downloads</li>
-                    </ul>
+                        <li class="mb-0"><i class="bi bi-check-circle-fill text-accent me-2"></i>Ad-free experience</li>
+                    @endforelse
+                </ul>
             </div>
         </section>
+
+        @if($application->whats_new)
+            <section class="mt-4">
+                <div class="os-highlight-box p-4">
+                    <h2 class="section-title fs-5 mb-2"><i class="bi bi-stars me-2"></i>What's new</h2>
+                    <p class="text-muted-custom small mb-0" style="white-space:pre-line">{{ $application->whats_new }}</p>
+                </div>
+            </section>
+        @endif
 
         <!-- Project links -->
         <section class="mt-4">

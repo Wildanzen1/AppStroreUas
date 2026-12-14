@@ -12,16 +12,15 @@ use Illuminate\Validation\Rule;
 
 class ApplicationController extends Controller
 {
-    public const PLATFORMS = ['Windows', 'macOS', 'Linux', 'Android', 'iOS', 'Web'];
+    public const PLATFORMS = ['Windows', 'Linux', 'Android', 'macOS'];
 
     public function create()
     {
         return view('admin.applications.form', [
-            'application' => new Application([
+            'application' => tap(new Application([
                 'version' => '1.0.0',
                 'platform' => 'Windows',
-                'status' => 'draft',
-            ]),
+            ]), function ($app) { $app->status = 'published'; }),
             'categories' => Category::orderBy('name')->get(),
             'platforms' => self::PLATFORMS,
         ]);
@@ -33,7 +32,8 @@ class ApplicationController extends Controller
         $data['slug'] = $this->uniqueSlug($data['name']);
         $data = $this->handleUploads($request, $data);
 
-        Application::create($data);
+        $app = Application::create($data);
+        $app->forceFill(['status' => 'published'])->save();
 
         return redirect()->route('admin.dashboard')
             ->with('success', 'App added.');
@@ -59,6 +59,7 @@ class ApplicationController extends Controller
         $data = $this->handleUploads($request, $data, $application);
 
         $application->update($data);
+        $application->forceFill(['status' => 'published'])->save();
 
         return redirect()->route('admin.dashboard')
             ->with('success', 'App updated.');
@@ -85,22 +86,31 @@ class ApplicationController extends Controller
             'name' => ['required', 'string', 'max:150'],
             'developer' => ['nullable', 'string', 'max:100'],
             'version' => ['required', 'string', 'max:20'],
-            'platform' => ['required', Rule::in(self::PLATFORMS)],
+            'platforms' => ['nullable', 'array', 'max:4'],
+            'platforms.*' => [Rule::in(self::PLATFORMS)],
+            'download_urls' => ['nullable', 'array', 'max:4'],
+            'download_urls.*' => ['nullable', 'string', 'max:255'],
             'short_description' => ['nullable', 'string', 'max:255'],
             'description' => ['nullable', 'string'],
+            'whats_new' => ['nullable', 'string'],
+            'features' => ['nullable', 'string'],
             'homepage' => ['nullable', 'url', 'max:255'],
             'source' => ['nullable', 'url', 'max:255'],
-            'status' => ['required', Rule::in(['draft', 'published'])],
-            'cover_image' => ['nullable', 'image', 'max:2048'],
-            'app_file' => ['nullable', 'file', 'max:512000'],
+            'cover_image' => ['nullable', 'file', 'mimetypes:image/jpeg,image/png,image/webp,image/svg+xml,image/gif,image/bmp', 'max:2048'],
+            'screenshots' => ['nullable', 'array', 'max:5'],
+            'screenshots.*' => ['nullable', 'file', 'mimetypes:image/jpeg,image/png,image/webp,image/svg+xml,image/gif,image/bmp', 'max:2048'],
         ]);
+
+        $data['features'] = !empty($data['features'])
+            ? array_values(array_filter(array_map('trim', explode(',', $data['features']))))
+            : [];
 
         return $data;
     }
 
     private function handleUploads(Request $request, array $data, ?Application $app = null): array
     {
-        unset($data['cover_image'], $data['app_file']);
+        unset($data['cover_image'], $data['app_file'], $data['platforms'], $data['download_urls'], $data['screenshots']);
 
         if ($request->hasFile('cover_image')) {
             if ($app?->cover_image) {
@@ -109,12 +119,31 @@ class ApplicationController extends Controller
             $data['cover_image'] = $request->file('cover_image')->store('covers', 'public');
         }
 
-        if ($request->hasFile('app_file')) {
-            if ($app?->file_path) {
-                Storage::disk('local')->delete($app->file_path);
+        if ($request->hasFile('screenshots')) {
+            if ($app && is_array($app->screenshots)) {
+                foreach ($app->screenshots as $old) {
+                    Storage::disk('public')->delete($old);
+                }
             }
-            $data['file_path'] = $request->file('app_file')->store('apps', 'local');
+            $paths = [];
+            foreach ($request->file('screenshots') as $file) {
+                if ($file) $paths[] = $file->store('screenshots', 'public');
+            }
+            $data['screenshots'] = $paths;
         }
+
+        $downloads = [];
+        $platforms = $request->input('platforms', []);
+        $urls = $request->input('download_urls', []);
+        foreach ($platforms as $i => $platform) {
+            $url = trim($urls[$i] ?? '');
+            if ($platform && $url) {
+                $downloads[] = ['platform' => $platform, 'url' => $url];
+            }
+        }
+        $data['downloads'] = $downloads;
+        $data['platform'] = $downloads[0]['platform'] ?? 'Windows';
+        $data['status'] = 'published';
 
         return $data;
     }
