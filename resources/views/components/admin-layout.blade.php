@@ -18,14 +18,34 @@
                 <img src="{{ asset('img/logo_1.svg') }}" alt="Open Store">
             </a>
             <span class="badge rounded-pill bg-accent">Admin</span>
-            <div class="d-flex gap-2 ms-auto">
-                <a href="{{ route('admin.categories.index') }}" class="btn btn-sm btn-outline-accent">Categories</a>
-                <a href="{{ route('applications.index') }}" class="btn btn-sm btn-outline-accent">Store</a>
-                <span class="text-muted-custom small align-self-center d-none d-sm-inline">{{ auth()->user()->name }}</span>
-                <form method="POST" action="{{ route('logout') }}">
-                    @csrf
-                    <button type="submit" class="btn btn-sm btn-accent">Sign out</button>
-                </form>
+            <button class="navbar-toggler ms-auto" type="button" data-bs-toggle="collapse" data-bs-target="#navbarAdmin"
+                    aria-controls="navbarAdmin" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="navbarAdmin">
+                <ul class="navbar-nav ms-lg-3">
+                    <li class="nav-item">
+                        <a class="nav-link {{ request()->routeIs('admin.dashboard', 'admin.applications.edit') ? 'active' : '' }}"
+                           href="{{ route('admin.dashboard') }}">Apps</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {{ request()->routeIs('admin.applications.create') ? 'active' : '' }}"
+                           href="{{ route('admin.applications.create') }}">Add app</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {{ request()->routeIs('admin.categories.*') ? 'active' : '' }}"
+                           href="{{ route('admin.categories.index') }}">Categories</a>
+                    </li>
+                </ul>
+                <div class="d-flex gap-2 ms-auto mt-2 mt-lg-0">
+                    <a href="{{ route('applications.index') }}" class="btn btn-sm btn-outline-accent">Store</a>
+                    <span class="text-muted-custom small align-self-center d-none d-sm-inline">{{ auth()->user()->name }}</span>
+                    <form method="POST" action="{{ route('logout') }}">
+                        @csrf
+                        <button type="submit" class="btn btn-sm btn-accent">Sign out</button>
+                    </form>
+                </div>
             </div>
         </div>
     </nav>

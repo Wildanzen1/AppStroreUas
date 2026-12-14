@@ -41,8 +41,15 @@
                         @forelse($applications as $app)
                             <tr>
                                 <td class="py-3">
-                                    <strong class="small">{{ $app->name }}</strong>
-                                    @if($app->status === 'draft') <span class="badge text-bg-secondary ms-1">Draft</span> @endif
+                                    <div class="d-flex align-items-center gap-2">
+                                        @if($app->cover_image)
+                                            <img src="{{ asset('storage/'.$app->cover_image) }}" alt="" class="rounded-3 flex-shrink-0 object-fit-cover" style="width:40px;height:40px;">
+                                        @else
+                                            <div class="os-icon-box tone-teal" style="width:40px;height:40px;font-size:1.1rem"><i class="bi bi-box"></i></div>
+                                        @endif
+                                        <strong class="small">{{ $app->name }}</strong>
+                                        @if($app->status === 'draft') <span class="badge text-bg-secondary">Draft</span> @endif
+                                    </div>
                                 </td>
                                 <td class="py-3 text-muted-custom small">{{ $app->category->name ?? '-' }}</td>
                                 <td class="py-3 text-muted-custom small">v{{ $app->version }}</td>

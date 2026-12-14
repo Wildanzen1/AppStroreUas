@@ -121,6 +121,16 @@
                 results.replaceChildren(grid);
             }
 
+            function thumb(app) {
+                if (!app.icon) return el('i', 'bi bi-search small text-accent');
+
+                const img = el('img', 'rounded-2 flex-shrink-0 object-fit-cover');
+                img.src = app.icon;
+                img.alt = '';
+                img.width = img.height = 28;
+                return img;
+            }
+
             function renderSuggestions() {
                 const needle = input.value.trim().toLowerCase();
                 if (!needle) return suggestions.classList.add('d-none');
@@ -129,7 +139,7 @@
                 suggestions.replaceChildren(...matches.map(a => {
                     const link = el('a', 'd-flex align-items-center gap-2 px-3 py-2 text-decoration-none text-light');
                     link.href = url(a);
-                    link.append(el('i', 'bi bi-search small text-accent'), el('span', 'small flex-grow-1', a.name));
+                    link.append(thumb(a), el('span', 'small flex-grow-1', a.name));
                     return link;
                 }));
                 if (!matches.length) suggestions.append(el('div', 'px-3 py-2 small text-muted-custom', 'No suggestions'));

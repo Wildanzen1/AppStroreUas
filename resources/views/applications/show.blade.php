@@ -231,9 +231,13 @@
                             <div class="card h-100 app-card p-2">
                                 <div class="card-body d-flex flex-column">
                                     <div class="d-flex align-items-center gap-3 mb-3">
-                                        <div class="os-icon-box tone-{{ $toneFor($item->category->name ?? '') }}">
-                                            <i class="bi bi-box"></i>
-                                        </div>
+                                        @if($item->cover_image)
+                                            <img src="{{ asset('storage/'.$item->cover_image) }}" alt="" class="rounded-3 flex-shrink-0 object-fit-cover" style="width:52px;height:52px;">
+                                        @else
+                                            <div class="os-icon-box tone-{{ $toneFor($item->category->name ?? '') }}">
+                                                <i class="bi bi-box"></i>
+                                            </div>
+                                        @endif
                                         <div>
                                             <h6 class="card-title mb-0 fw-bold">{{ $item->name }}</h6>
                                             <span class="text-muted-custom" style="font-size:.78rem">{{ $item->category->name ?? 'Other' }}</span>

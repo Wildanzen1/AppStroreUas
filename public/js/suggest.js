@@ -28,6 +28,17 @@
         return el;
     };
 
+    // foto aplikasi; kalau belum ada, ikon pencarian
+    function logo(app) {
+        if (!app.icon) return make('i', 'bi bi-search small text-accent');
+
+        const img = make('img', 'rounded-2 flex-shrink-0 object-fit-cover');
+        img.src = app.icon;
+        img.alt = '';
+        img.width = img.height = 28;
+        return img;
+    }
+
     function render(data) {
         box.replaceChildren();
 
@@ -35,7 +46,7 @@
             const a = make('a', 'd-flex align-items-center gap-2 px-3 py-2 text-decoration-none text-light');
             a.href = app.url;
             a.setAttribute('role', 'option');
-            a.append(make('i', 'bi bi-search small text-accent'), make('span', 'small flex-grow-1', app.name));
+            a.append(logo(app), make('span', 'small flex-grow-1', app.name));
             box.append(a);
         });
         if (!data.length) box.append(make('div', 'px-3 py-2 small text-muted-custom', 'No suggestions'));
