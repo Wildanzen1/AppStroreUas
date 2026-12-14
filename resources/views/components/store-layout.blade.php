@@ -25,15 +25,15 @@
 
             <div class="collapse navbar-collapse" id="navbarMain">
                 @unless(request()->routeIs('search'))
-                    <form class="d-flex mx-auto my-2 my-lg-0" style="width:100%;max-width:500px;" role="search"
-                          action="{{ route('search') }}" method="GET">
-                        <div class="position-relative w-100">
-                            <input id="search-input" class="form-control" type="search" name="q" value="{{ request('q') }}"
-                                   placeholder="Search apps..." aria-label="Search apps" autocomplete="off"
+                    <form class="mx-auto my-2 my-lg-0 position-relative" id="global-search-form" style="width:100%;max-width:500px;"
+                          role="search" action="{{ route('search') }}" method="GET">
+                        <div class="d-flex">
+                            <input class="form-control me-2" id="search-input" name="q" type="search" autocomplete="off"
+                                   value="{{ request('q') }}" placeholder="Search apps..." aria-label="Search apps"
                                    data-suggest-url="{{ route('search.suggest') }}">
-                            <div id="search-suggest" class="os-suggest position-absolute w-100 shadow d-none"
-                                 role="listbox"></div>
+                            <button class="btn btn-outline-accent" type="submit" aria-label="Search"><i class="bi bi-search"></i></button>
                         </div>
+                        <div class="search-suggestions d-none" id="search-suggest"></div>
                     </form>
                 @endunless
 

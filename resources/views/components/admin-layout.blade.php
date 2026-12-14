@@ -18,30 +18,14 @@
                 <img src="{{ asset('img/logo_1.svg') }}" alt="Open Store">
             </a>
             <span class="badge rounded-pill bg-accent">Admin</span>
-            <button class="navbar-toggler ms-auto" type="button" data-bs-toggle="collapse" data-bs-target="#navbarAdmin"
-                    aria-controls="navbarAdmin" aria-expanded="false" aria-label="Toggle navigation">
-                <span class="navbar-toggler-icon"></span>
-            </button>
-
-            <div class="collapse navbar-collapse" id="navbarAdmin">
-                <ul class="navbar-nav ms-lg-3">
-                    <li class="nav-item">
-                        <a class="nav-link {{ request()->routeIs('admin.dashboard', 'admin.applications.*') ? 'active' : '' }}"
-                           href="{{ route('admin.dashboard') }}">Apps</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link {{ request()->routeIs('admin.categories.*') ? 'active' : '' }}"
-                           href="{{ route('admin.categories.index') }}">Categories</a>
-                    </li>
-                </ul>
-                <div class="d-flex gap-2 ms-auto mt-2 mt-lg-0">
-                    <a href="{{ route('applications.index') }}" class="btn btn-sm btn-outline-accent">Store</a>
-                    <span class="text-muted-custom small align-self-center d-none d-sm-inline">{{ auth()->user()->name }}</span>
-                    <form method="POST" action="{{ route('logout') }}">
-                        @csrf
-                        <button type="submit" class="btn btn-sm btn-accent">Sign out</button>
-                    </form>
-                </div>
+            <div class="d-flex gap-2 ms-auto">
+                <a href="{{ route('admin.categories.index') }}" class="btn btn-sm btn-outline-accent">Categories</a>
+                <a href="{{ route('applications.index') }}" class="btn btn-sm btn-outline-accent">Store</a>
+                <span class="text-muted-custom small align-self-center d-none d-sm-inline">{{ auth()->user()->name }}</span>
+                <form method="POST" action="{{ route('logout') }}">
+                    @csrf
+                    <button type="submit" class="btn btn-sm btn-accent">Sign out</button>
+                </form>
             </div>
         </div>
     </nav>
@@ -60,7 +44,7 @@
     {{-- Konfirmasi hapus, dipakai semua tombol data-delete-url --}}
     <div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalTitle" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content os-card os-panel">
+            <div class="modal-content os-highlight-box">
                 <div class="modal-header border-secondary">
                     <h2 class="modal-title fs-5 section-title" id="deleteModalTitle">Delete item</h2>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>

@@ -20,13 +20,13 @@
         </div>
         <div class="carousel-inner">
             <div class="carousel-item active">
-                <a href="#"><img src="{{ asset('img/Carousel/photocraft_carousel.png') }}" class="d-block w-100" alt="PixelCraft — vector graphics editor"></a>
+                <a href="{{ route('applications.index') }}"><img src="{{ asset('img/Carousel/photocraft_carousel.png') }}" class="d-block w-100" alt="PixelCraft — vector graphics editor"></a>
             </div>
             <div class="carousel-item">
-                <a href="#"><img src="{{ asset('img/Carousel/wordcraft_carousel.png') }}" class="d-block w-100" alt="NoteNest — Markdown notes"></a>
+                <a href="{{ route('applications.index') }}"><img src="{{ asset('img/Carousel/wordcraft_carousel.png') }}" class="d-block w-100" alt="NoteNest — Markdown notes"></a>
             </div>
             <div class="carousel-item">
-                <a href="#"><img src="{{ asset('img/Carousel/spotube_carousel.png') }}" class="d-block w-100" alt="VeloPlayer — media player"></a>
+                <a href="{{ route('applications.index') }}"><img src="{{ asset('img/Carousel/spotube_carousel.png') }}" class="d-block w-100" alt="VeloPlayer — media player"></a>
             </div>
         </div>
         <button class="carousel-control-prev" type="button" data-bs-target="#storeCarousel" data-bs-slide="prev">
@@ -46,7 +46,7 @@
                     <span class="small fw-semibold text-accent">
                         <i class="bi bi-search me-1"></i>Search results for "{{ request('search') }}"
                     </span>
-                    <span class="text-muted-custom small">{{ $applications->total() }} apps</span>
+                    <a href="{{ route('search', ['q' => request('search')]) }}" class="btn btn-sm btn-outline-accent">Open search</a>
                 </div>
             </div>
         @endif
@@ -69,7 +69,7 @@
                 <div class="col">
                     <a href="{{ route('applications.show', $app->slug) }}" class="app-card-link"
                        aria-label="View details for {{ $app->name }}">
-                        <div class="card h-100 os-card p-2">
+                        <div class="card h-100 app-card p-2">
                             <div class="card-body d-flex flex-column">
                                 <div class="d-flex align-items-center gap-3 mb-3">
                                     @if($app->cover_image)
@@ -87,8 +87,7 @@
                                     </div>
                                 </div>
                                 <p class="card-text small flex-grow-1 mb-3">{{ $app->short_description }}</p>
-                                <span class="badge text-bg-secondary align-self-start">{{ $app->platform }}</span>
-                                <div class="d-flex justify-content-between align-items-center pt-3 card-footer-line mt-3">
+                                <div class="d-flex justify-content-between align-items-center pt-3 card-footer-line mt-auto">
                                     <span class="small text-muted-custom">
                                         <i class="bi bi-download me-1"></i>{{ number_format($app->downloads_count) }}
                                     </span>

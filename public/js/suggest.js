@@ -1,5 +1,5 @@
-// Dropdown saran pencarian di navbar (logo + nama + deskripsi singkat).
-// Ketik -> muncul saran. Enter / "Lihat semua hasil" -> halaman /search.
+// Dropdown saran pencarian di navbar.
+// Ketik -> muncul saran nama aplikasi. Enter / tombol cari -> halaman /search.
 (function () {
     const input = document.getElementById('search-input');
     const box = document.getElementById('search-suggest');
@@ -9,15 +9,15 @@
     let controller;
     let active = -1;
 
-    const items = () => box.querySelectorAll('.os-suggest-item');
+    const items = () => box.querySelectorAll('a');
     const hide = () => box.classList.add('d-none');
 
     function highlight(i) {
         const list = items();
-        list.forEach((el) => el.classList.remove('active'));
+        list.forEach((el) => el.classList.remove('bg-secondary'));
         if (!list.length) return;
         active = (i + list.length) % list.length;
-        list[active].classList.add('active');
+        list[active].classList.add('bg-secondary');
         list[active].scrollIntoView({ block: 'nearest' });
     }
 
@@ -28,41 +28,17 @@
         return el;
     };
 
-    function logo(app) {
-        if (app.icon) {
-            const img = make('img');
-            img.src = app.icon;
-            img.alt = '';
-            return img;
-        }
-        // belum ada logo: kotak berwarna sesuai kategori (sama seperti kartu di marketplace)
-        const icon = make('div', 'os-icon-box tone-' + app.tone);
-        icon.append(make('i', 'bi bi-box'));
-        return icon;
-    }
-
-    function render(data, q) {
+    function render(data) {
         box.replaceChildren();
 
-        data.forEach((app) => {
-            const a = make('a', 'os-suggest-item');
+        data.slice(0, 6).forEach((app) => {
+            const a = make('a', 'd-flex align-items-center gap-2 px-3 py-2 text-decoration-none text-light');
             a.href = app.url;
             a.setAttribute('role', 'option');
-
-            const text = make('div', 'os-suggest-text');
-            text.append(
-                make('div', 'os-suggest-name text-truncate', app.name),
-                make('div', 'os-suggest-desc', app.short || app.category)
-            );
-
-            a.append(logo(app), text, make('i', 'bi bi-chevron-right'));
+            a.append(make('i', 'bi bi-search small text-accent'), make('span', 'small flex-grow-1', app.name));
             box.append(a);
         });
-
-        const all = make('a', 'os-suggest-item os-suggest-more',
-            data.length ? 'Lihat semua hasil' : 'Tidak ada saran. Cari "' + q + '"');
-        all.href = input.form.action + '?q=' + encodeURIComponent(q);
-        box.append(all);
+        if (!data.length) box.append(make('div', 'px-3 py-2 small text-muted-custom', 'No suggestions'));
 
         active = -1;
         box.classList.remove('d-none');
@@ -76,7 +52,7 @@
                 signal: controller.signal,
             });
             if (!res.ok) return hide();
-            render(await res.json(), q);
+            render(await res.json());
         } catch (e) {
             if (e.name !== 'AbortError') hide();
         }

@@ -32,13 +32,13 @@
         <nav aria-label="breadcrumb" class="os-breadcrumb mb-4">
             <ol class="breadcrumb mb-0">
                 <li class="breadcrumb-item"><a href="{{ route('applications.index') }}">Home</a></li>
-                <li class="breadcrumb-item"><a href="{{ route('applications.index') }}">Apps</a></li>
+                <li class="breadcrumb-item"><a href="{{ route('search') }}">Apps</a></li>
                 <li class="breadcrumb-item active" aria-current="page">{{ $application->name }}</li>
             </ol>
         </nav>
 
         <!-- App hero -->
-        <section class="os-hero p-4 p-md-5">
+        <section class="py-4">
             <div class="row align-items-center g-4">
                 <div class="col-auto">
                     @if($application->cover_image)
@@ -53,24 +53,25 @@
                 <div class="col">
                     <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
                         <h1 class="section-title fs-1 mb-0">{{ $application->name }}</h1>
-                        <a href="{{ route('applications.index', ['category' => $application->category->slug ?? '']) }}"
+                        <a href="{{ route('search', ['category' => $application->category->name ?? '']) }}"
                            class="os-tag">{{ $application->category->name ?? 'Other' }}</a>
                     </div>
                     <p class="text-muted-custom mb-2">{{ $application->short_description }}</p>
                     <span class="text-muted-custom small"><i class="bi bi-people me-1"></i>Open source</span>
                 </div>
                 <div class="col-md-4 text-md-end">
-                    @auth
-                        <a href="{{ route('applications.download', $application->slug) }}"
-                           class="btn btn-accent btn-lg rounded-pill px-4">
-                            <i class="bi bi-download me-2"></i>Download
-                        </a>
-                    @else
-                        <a href="{{ route('login', ['redirect' => url()->full()]) }}"
-                           class="btn btn-accent btn-lg rounded-pill px-4">
-                            <i class="bi bi-download me-2"></i>Download
-                        </a>
-                    @endauth
+                    <div class="small text-muted-custom mb-2">Download for</div>
+                    <div class="d-flex flex-wrap gap-2 justify-content-md-end">
+                        @auth
+                            <a href="{{ route('applications.download', $application->slug) }}" class="btn btn-sm btn-accent rounded-pill px-3">
+                                <i class="bi bi-download me-1"></i>{{ $application->platform }}
+                            </a>
+                        @else
+                            <a href="{{ route('login', ['redirect' => url()->full()]) }}" class="btn btn-sm btn-accent rounded-pill px-3">
+                                <i class="bi bi-download me-1"></i>{{ $application->platform }}
+                            </a>
+                        @endauth
+                    </div>
                 </div>
             </div>
             <hr class="border-secondary my-4">
@@ -113,7 +114,6 @@
                 <p class="text-muted-custom mb-0" style="white-space:pre-line;">{{ $application->description ?: $application->short_description }}</p>
             </div>
             <div class="col-lg-5">
-                <div class="card os-card p-4 h-100">
                     <h2 class="section-title fs-4 mb-3">Key features</h2>
                     <ul class="list-unstyled text-muted-custom mb-0">
                         <li class="mb-2"><i class="bi bi-check-circle-fill text-accent me-2"></i>Available for {{ $application->platform }}</li>
@@ -121,29 +121,26 @@
                         <li class="mb-2"><i class="bi bi-check-circle-fill text-accent me-2"></i>Open source and ad-free</li>
                         <li class="mb-0"><i class="bi bi-check-circle-fill text-accent me-2"></i>{{ number_format($application->downloads_count) }} downloads</li>
                     </ul>
-                </div>
             </div>
         </section>
 
         <!-- Project links -->
         <section class="mt-4">
-            <div class="card os-card p-4">
-                <h2 class="section-title fs-5 mb-3">Project Home</h2>
-                <div class="d-flex flex-wrap gap-2">
-                    @if($application->homepage)
-                        <a href="{{ $application->homepage }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-accent rounded-pill px-3">
-                            <i class="bi bi-globe me-1"></i>Website
-                        </a>
-                    @endif
-                    @if($application->source)
-                        <a href="{{ $application->source }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-accent rounded-pill px-3">
-                            <i class="bi bi-github me-1"></i>Source code
-                        </a>
-                    @endif
-                    @if(!$application->homepage && !$application->source)
-                        <span class="text-muted-custom small">Project links are not available yet.</span>
-                    @endif
-                </div>
+            <h2 class="section-title fs-5 mb-3">Project Home</h2>
+            <div class="d-flex flex-wrap gap-2">
+                @if($application->homepage)
+                    <a href="{{ $application->homepage }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-accent rounded-pill px-3">
+                        <i class="bi bi-globe me-1"></i>Website
+                    </a>
+                @endif
+                @if($application->source)
+                    <a href="{{ $application->source }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-accent rounded-pill px-3">
+                        <i class="bi bi-github me-1"></i>Source code
+                    </a>
+                @endif
+                @if(!$application->homepage && !$application->source)
+                    <span class="text-muted-custom small">Project links are not available yet.</span>
+                @endif
             </div>
         </section>
 
@@ -190,7 +187,7 @@
                         </form>
                     </div>
 
-                    <div class="col-lg-8">
+                    <div class="col-lg-8 scroll-box">
                         @forelse($application->reviews->sortByDesc('created_at') as $review)
                             <div class="review-item d-flex gap-3 py-3">
                                 <div class="review-avatar">{{ strtoupper(substr($review->user->name ?? 'U', 0, 1)) }}</div>
@@ -231,7 +228,7 @@
                     <div class="col">
                         <a href="{{ route('applications.show', $item->slug) }}" class="app-card-link"
                            aria-label="View details for {{ $item->name }}">
-                            <div class="card h-100 os-card p-2">
+                            <div class="card h-100 app-card p-2">
                                 <div class="card-body d-flex flex-column">
                                     <div class="d-flex align-items-center gap-3 mb-3">
                                         <div class="os-icon-box tone-{{ $toneFor($item->category->name ?? '') }}">
