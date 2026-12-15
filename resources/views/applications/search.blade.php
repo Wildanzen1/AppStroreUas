@@ -1,7 +1,7 @@
 <x-store-layout title="Search">
     @php
         $q = request('q', '');
-        $platforms = $apps->pluck('platform')->filter()->unique()->values();
+        $platforms = $platforms ?? ['Windows', 'Linux', 'Android', 'macOS'];
     @endphp
 
     <div class="container my-5">

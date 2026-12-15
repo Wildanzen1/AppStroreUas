@@ -48,9 +48,5 @@ public function isAdmin(): bool
             'password' => 'hashed',
         ];
     }
-public function ownsApplication(\App\Models\Application $application): bool
-{
-    return true;
-}
 }   
 

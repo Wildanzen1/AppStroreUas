@@ -14,11 +14,6 @@ class DownloadController extends Controller
     public function __invoke(Request $request, Application $application)
     {
         abort_unless($application->status === 'published', 404);
-        abort_unless(
-            $request->user()->ownsApplication($application),
-            403,
-            'You do not have access to this app.'
-        );
 
         if (! $application->file_path || ! Storage::disk('local')->exists($application->file_path)) {
             return back()->with('error', 'The app file is not available yet.');

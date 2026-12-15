@@ -20,7 +20,7 @@
                 </a>
                 <div class="my-auto text-center text-light">
                     <img src="{{ asset('img/logo.svg') }}" class="img-fluid" style="max-width:520px;" alt="Open Store">
-                    <p class="text-muted-custom mt-4 fs-5">Discover, install, and enjoy curated open source apps.</p>
+                    <p class="text-muted-custom mt-4 fs-5">Discover, install, and enjoy curated apps.</p>
                     <a href="{{ route('applications.index') }}" class="btn btn-sm btn-outline-accent rounded-pill mt-2">
                         <i class="bi bi-arrow-left me-1"></i>Back to store
                     </a>

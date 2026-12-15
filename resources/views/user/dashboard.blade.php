@@ -4,40 +4,41 @@
             <div class="alert alert-success border-0">{{ session('success') }}</div>
         @endif
 
-        <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4">
-            <div>
-                <h1 class="section-title fs-2 mb-1">My dashboard</h1>
-                <p class="text-muted-custom small mb-0">Apps you downloaded and requests you sent.</p>
-            </div>
-            <span class="badge rounded-pill bg-accent">{{ $downloads->count() }} {{ $downloads->count() === 1 ? 'app' : 'apps' }}</span>
+        <div class="mb-4">
+            <h1 class="section-title fs-2 mb-1">My dashboard</h1>
+            <p class="text-muted-custom small mb-0">Manage your profile and app requests.</p>
         </div>
 
         <section>
-            <h2 class="section-title fs-4 mb-3">Downloaded apps</h2>
-            <div class="row g-3">
-            @forelse($downloads as $download)
-                @php($app = $download->application)
-                    <div class="col-md-6 col-lg-4">
-                        <a href="{{ route('applications.show', $app->slug) }}" class="app-card-link">
-                            <div class="card h-100 app-card p-3">
-                                <div class="d-flex align-items-center gap-3">
-                                    @if($app->cover_image)
-                                        <img src="{{ asset('storage/'.$app->cover_image) }}" alt="" class="rounded-3 flex-shrink-0 object-fit-cover" style="width:44px;height:44px;">
-                                    @else
-                                        <div class="os-icon-box tone-teal" style="width:44px;height:44px;font-size:1.2rem"><i class="bi bi-box"></i></div>
-                                    @endif
-                                    <div>
-                                        <h6 class="card-title mb-0 fw-bold">{{ $app->name }}</h6>
-                                        <span class="text-muted-custom" style="font-size:.78rem">{{ $app->category->name ?? 'Other' }}</span>
-                                    </div>
-                                </div>
-                                <p class="card-text small text-muted-custom mt-3 mb-0">{{ $app->short_description }}</p>
-                            </div>
-                        </a>
+            <h2 class="section-title fs-4 mb-3">Profile</h2>
+            <div class="card os-card p-4">
+                <div class="d-flex align-items-center gap-3 mb-4">
+                    <div class="os-icon-box tone-teal" style="width:56px;height:56px;font-size:1.6rem">
+                        <i class="bi bi-person-circle"></i>
                     </div>
-            @empty
-                <div class="col-12"><p class="text-muted-custom small mb-0">No downloads yet. <a href="{{ route('applications.index') }}" class="text-accent">Browse apps</a> to get started.</p></div>
-            @endforelse
+                    <div>
+                        <h5 class="fw-bold mb-0">{{ auth()->user()->name }}</h5>
+                        <span class="text-muted-custom small">{{ auth()->user()->email }}</span>
+                    </div>
+                </div>
+
+                <form method="POST" action="{{ route('user.profile.update') }}" class="os-form row g-3 align-items-end">
+                    @csrf
+                    @method('PATCH')
+                    <div class="col-md-6">
+                        <label for="username" class="form-label">Username</label>
+                        <input id="username" name="username" type="text" value="{{ old('username', auth()->user()->name) }}"
+                               class="form-control @error('username') is-invalid @enderror" required minlength="2" maxlength="40">
+                        @error('username') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Email address</label>
+                        <div class="form-control-plaintext border rounded px-3 py-2 text-muted-custom">
+                            {{ auth()->user()->email }}
+                        </div>
+                    </div>
+                    <div class="col-12"><button type="submit" class="btn btn-accent rounded-pill px-4">Save profile</button></div>
+                </form>
             </div>
         </section>
 
@@ -68,40 +69,19 @@
                     <div class="card os-card p-4 h-100">
                         <h5 class="fw-bold mb-3">My requests</h5>
                         <div class="scroll-box">
-                        @forelse($appRequests as $requestItem)
-                            <div class="review-item d-flex justify-content-between align-items-center gap-3 py-3">
-                                <div>
-                                    <strong class="small">{{ $requestItem->name }}</strong>
-                                    <p class="small text-muted-custom mb-0">{{ $requestItem->details }}</p>
+                            @forelse($appRequests as $requestItem)
+                                <div class="review-item d-flex justify-content-between align-items-center gap-3 py-3">
+                                    <div>
+                                        <strong class="small">{{ $requestItem->name }}</strong>
+                                        <p class="small text-muted-custom mb-0">{{ $requestItem->details }}</p>
+                                    </div>
+                                    <span class="badge text-bg-secondary">{{ ucfirst($requestItem->status) }}</span>
                                 </div>
-                                <span class="badge text-bg-secondary">{{ ucfirst($requestItem->status) }}</span>
-                            </div>
-                        @empty
-                            <p class="text-muted-custom small mb-0">No requests yet.</p>
-                        @endforelse
+                            @empty
+                                <p class="text-muted-custom small mb-0">No requests yet.</p>
+                            @endforelse
                         </div>
                     </div>
-                </div>
-            </div>
-        </section>
-
-        <section class="mt-5">
-            <h2 class="section-title fs-4 mb-3">Download history</h2>
-            <div class="card os-card p-4">
-                <div class="table-responsive scroll-box">
-                    <table class="table table-dark table-borderless align-middle mb-0">
-                        <thead><tr class="text-muted-custom small text-uppercase"><th>App</th><th>Date</th></tr></thead>
-                        <tbody>
-                            @forelse($downloads as $download)
-                                <tr>
-                                    <td class="py-3"><strong class="small">{{ $download->application->name ?? 'App' }}</strong></td>
-                                    <td class="py-3 text-muted-custom small">{{ $download->created_at->format('d F Y') }}</td>
-                                </tr>
-                            @empty
-                                <tr><td colspan="2" class="py-4 text-center text-muted-custom small">No downloads yet.</td></tr>
-                            @endforelse
-                        </tbody>
-                    </table>
                 </div>
             </div>
         </section>

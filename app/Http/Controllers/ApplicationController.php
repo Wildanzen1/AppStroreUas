@@ -2,48 +2,40 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\AppFeatured;
 use App\Models\Application;
 use App\Models\Category;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Http;
 
 class ApplicationController extends Controller
 {
-    public function index(Request $request)
+    public function index()
     {
-        $query = Application::with('category')
-            ->where('status', 'published');
-
-        if ($request->filled('search')) {
-            $query->where('name', 'like', '%' .
-                $request->search . '%');
-        }
-
-        if ($request->filled('category')) {
-            $query->whereHas('category', function ($q) use ($request) {
-                $q->where('slug', $request->category);
-            });
-        }
-
-        $sort = $request->get('sort', 'popular');
-
-        if ($sort === 'updated') {
-            $query->orderByDesc('updated_at');
-        } elseif ($sort === 'recent') {
-            $query->orderByDesc('created_at');
-        } else {
-            $query->orderByDesc('downloads_count');
-        }
-
-        $applications = $query->paginate(12)->withQueryString();
-
-        $categories = Category::where('is_active', true)
-            ->orderBy('name')
+        $all = Application::with('category')
+            ->where('status', 'published')
             ->get();
 
-        return view('applications.index', compact(
-            'applications',
-            'categories'
-        ));
+        $featured = AppFeatured::first();
+
+        if ($featured) {
+            $pick = function ($ids) use ($all) {
+                return collect($ids ?: [])
+                    ->map(function ($id) use ($all) { return $all->firstWhere('id', $id); })
+                    ->filter()
+                    ->values();
+            };
+            $popular = $pick($featured->popular);
+            $updated = $pick($featured->updated);
+            $recent = $pick($featured->recent);
+        } else {
+            $popular = $all->sortByDesc('downloads_count')->take(4)->values();
+            $updated = $all->sortByDesc('updated_at')->take(4)->values();
+            $recent = $all->sortByDesc('created_at')->take(4)->values();
+        }
+
+        return view('applications.index', compact('all', 'popular', 'updated', 'recent'));
     }
 
     public function search(Request $request)
@@ -67,8 +59,9 @@ class ApplicationController extends Controller
             });
 
         $categories = Category::where('is_active', true)->orderBy('name')->get();
+        $platforms = ['Windows', 'Linux', 'Android', 'macOS'];
 
-        return view('applications.search', compact('apps', 'categories'));
+        return view('applications.search', compact('apps', 'categories', 'platforms'));
     }
 
     // Saran untuk dropdown pencarian di navbar (hanya berdasarkan judul).
@@ -118,11 +111,9 @@ class ApplicationController extends Controller
     $application->load('category', 'reviews.user');
 
     $user = auth()->user();
-    $owned = false;
     $myReview = null;
 
     if ($user && $user->role === 'user') {
-        $owned = $user->ownsApplication($application);
         $myReview = $application->reviews->firstWhere('user_id', $user->id);
     }
 
@@ -141,8 +132,23 @@ class ApplicationController extends Controller
             ->get();
     }
 
+    $stars = null;
+    if ($application->source && preg_match('~github\.com/([^/]+)/([^/?#]+)~', $application->source, $m)) {
+        $stars = Cache::remember('github_stars_' . $application->id, now()->addHour(), function () use ($m) {
+            try {
+                $response = Http::withHeaders(['User-Agent' => 'OpenStore'])
+                    ->timeout(5)
+                    ->get('https://api.github.com/repos/' . $m[1] . '/' . rtrim($m[2], '.git'));
+
+                return $response->successful() ? $response->json('stargazers_count') : null;
+            } catch (\Throwable $e) {
+                return null;
+            }
+        });
+    }
+
     return view('applications.show', compact(
-        'application', 'owned', 'myReview', 'related'
+        'application', 'myReview', 'related', 'stars'
     ));
 }
 }

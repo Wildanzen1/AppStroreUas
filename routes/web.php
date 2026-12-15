@@ -11,8 +11,11 @@ use App\Http\Controllers\User\AppRequestController;
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\ApplicationController as AdminApplicationController;
+use App\Http\Controllers\Admin\FeaturedController;
+use App\Http\Controllers\Admin\AppRequestController as AdminAppRequestController;
 
 use App\Http\Controllers\User\DashboardController as UserDashboardController;
+use App\Http\Controllers\User\ProfileController;
 
 
 // ==========================================
@@ -81,6 +84,12 @@ Route::middleware(['auth', 'role:admin'])
         Route::resource('applications', AdminApplicationController::class)
             ->except(['index', 'show']);
 
+        Route::patch('/featured', [FeaturedController::class, 'update'])
+            ->name('featured.update');
+
+        Route::patch('/requests/{appRequest}', [AdminAppRequestController::class, 'update'])
+            ->name('requests.update');
+
     });
 
 
@@ -101,6 +110,9 @@ Route::middleware(['auth', 'role:user'])
 
         Route::post('/requests', [AppRequestController::class, 'store'])
             ->name('requests.store');
+
+        Route::patch('/profile', [ProfileController::class, 'update'])
+            ->name('profile.update');
 
     });
 

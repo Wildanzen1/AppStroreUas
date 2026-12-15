@@ -30,10 +30,6 @@
                            href="{{ route('admin.dashboard') }}">Apps</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link {{ request()->routeIs('admin.applications.create') ? 'active' : '' }}"
-                           href="{{ route('admin.applications.create') }}">Add app</a>
-                    </li>
-                    <li class="nav-item">
                         <a class="nav-link {{ request()->routeIs('admin.categories.*') ? 'active' : '' }}"
                            href="{{ route('admin.categories.index') }}">Categories</a>
                     </li>

@@ -51,7 +51,7 @@ class CatalogSeeder extends Seeder
                     'version' => '1.0.0',
                     'platform' => 'Windows',
                     'short_description' => $short,
-                    'description' => $short . "\n\nThis app is open source and maintained by the community.",
+                    'description' => $short,
                     'homepage' => $homepage,
                     'source' => $source,
                     'status' => 'published',

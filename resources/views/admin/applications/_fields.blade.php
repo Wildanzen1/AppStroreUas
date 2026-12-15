@@ -34,30 +34,32 @@
                class="form-control @error('version') is-invalid @enderror">
         @error('version') <div class="invalid-feedback">{{ $message }}</div> @enderror
     </div>
-    <div class="col-md-6">
-        <label for="platform" class="form-label">Platform</label>
-        <select id="platform" name="platform" class="form-select @error('platform') is-invalid @enderror">
-            @foreach($platforms as $p)
-                <option @selected(old('platform', $application->platform) === $p)>{{ $p }}</option>
+    <div class="col-12">
+        <label class="form-label">Platform &amp; download link</label>
+        @php($downloads = old('downloads', is_array($application->downloads) ? $application->downloads : []))
+        <div class="row g-2">
+            @foreach(\App\Http\Controllers\Admin\ApplicationController::PLATFORMS as $p)
+                @php($entry = collect($downloads)->firstWhere('platform', $p))
+                <div class="col-md-6 mb-2">
+                    <div class="form-check">
+                        <input class="form-check-input platform-check" type="checkbox" name="platforms[]"
+                               value="{{ $p }}" id="plat-{{ Str::slug($p) }}" {{ $entry ? 'checked' : '' }}>
+                        <label class="form-check-label" for="plat-{{ Str::slug($p) }}">{{ $p }}</label>
+                    </div>
+                    <input type="text" name="download_urls[]" class="form-control mt-1 platform-url"
+                           placeholder="https://... or downloads/file" value="{{ $entry['url'] ?? '' }}"
+                           {{ $entry ? '' : 'disabled' }}>
+                </div>
             @endforeach
-        </select>
-        @error('platform') <div class="invalid-feedback">{{ $message }}</div> @enderror
+        </div>
+        @error('platforms') <div class="invalid-feedback d-block">{{ $message }}</div> @enderror
+        <small class="form-text text-muted-custom">Centang platform lalu isi link download di sampingnya.</small>
     </div>
     <div class="col-md-6">
         <label for="developer" class="form-label">Developer</label>
         <input id="developer" name="developer" maxlength="100" value="{{ old('developer', $application->developer) }}"
                class="form-control @error('developer') is-invalid @enderror">
         @error('developer') <div class="invalid-feedback">{{ $message }}</div> @enderror
-    </div>
-    <div class="col-12">
-        <label for="app_file" class="form-label">App file (download)</label>
-        @if($application->file_path)
-            <div class="small text-accent mb-2 text-break">
-                <i class="bi bi-check-circle-fill me-1"></i>Uploaded: {{ basename($application->file_path) }}
-            </div>
-        @endif
-        <input id="app_file" name="app_file" type="file" class="form-control @error('app_file') is-invalid @enderror">
-        @error('app_file') <div class="invalid-feedback">{{ $message }}</div> @enderror
     </div>
     <div class="col-12">
         <label for="short_description" class="form-label">Short description</label>
@@ -72,6 +74,31 @@
                   class="form-control @error('description') is-invalid @enderror">{{ old('description', $application->description) }}</textarea>
         @error('description') <div class="invalid-feedback">{{ $message }}</div> @enderror
     </div>
+    <div class="col-12">
+        <label for="screenshots" class="form-label">Screenshots (max 5)</label>
+        @if(is_array($application->screenshots) && count($application->screenshots))
+            <div class="d-flex flex-wrap gap-2 mb-2">
+                @foreach($application->screenshots as $shot)
+                    <img src="{{ asset('storage/'.$shot) }}" alt="Screenshot" class="rounded-3 object-fit-cover" style="width:72px;height:48px;">
+                @endforeach
+            </div>
+        @endif
+        <input id="screenshots" name="screenshots[]" type="file" accept="image/*" multiple
+               class="form-control @error('screenshots') is-invalid @enderror">
+        @error('screenshots') <div class="invalid-feedback">{{ $message }}</div> @enderror
+        @error('screenshots.*') <div class="invalid-feedback">{{ $message }}</div> @enderror
+        <small class="form-text text-muted-custom">Bisa pilih beberapa gambar sekaligus (maksimal 5).</small>
+    </div>
+
+    <div class="col-12">
+        <label for="whats_new" class="form-label">What's new</label>
+        <textarea id="whats_new" name="whats_new" rows="2" class="form-control">{{ old('whats_new', $application->whats_new) }}</textarea>
+    </div>
+    <div class="col-12">
+        <label for="features" class="form-label">Key features (comma separated)</label>
+        <input id="features" name="features" class="form-control"
+               value="{{ old('features', is_array($application->features) ? implode(', ', $application->features) : '') }}">
+    </div>
     <div class="col-md-6">
         <label for="homepage" class="form-label">Website URL</label>
         <input id="homepage" name="homepage" type="url" value="{{ old('homepage', $application->homepage) }}"
@@ -84,12 +111,15 @@
                class="form-control @error('source') is-invalid @enderror">
         @error('source') <div class="invalid-feedback">{{ $message }}</div> @enderror
     </div>
-    <div class="col-md-6">
-        <label for="status" class="form-label">Status</label>
-        <select id="status" name="status" class="form-select @error('status') is-invalid @enderror">
-            <option value="published" @selected(old('status', $application->status) === 'published')>Published</option>
-            <option value="draft" @selected(old('status', $application->status) === 'draft')>Draft</option>
-        </select>
-        @error('status') <div class="invalid-feedback">{{ $message }}</div> @enderror
-    </div>
 </div>
+
+<script>
+    document.querySelectorAll('.platform-check').forEach(function (box) {
+        box.addEventListener('change', function () {
+            const input = box.closest('.col-md-6').querySelector('.platform-url');
+            if (!input) return;
+            input.disabled = !box.checked;
+            if (!box.checked) input.value = '';
+        });
+    });
+</script>

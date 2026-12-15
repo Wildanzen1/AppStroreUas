@@ -15,12 +15,6 @@ class ReviewController extends Controller
 
         $user = $request->user();
 
-        abort_unless(
-            $user->ownsApplication($application),
-            403,
-            'You must have access to this app to post a review.'
-        );
-
         $data = $request->validate([
             'rating' => ['required', 'integer', 'between:1,5'],
             'comment' => ['required', 'string', 'min:3', 'max:1000'],

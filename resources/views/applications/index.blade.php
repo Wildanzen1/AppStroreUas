@@ -52,64 +52,32 @@
         @endif
 
         <div class="text-center mb-4">
-            <span class="badge rounded-pill bg-accent">{{ $applications->total() }} apps</span>
+            <span class="badge rounded-pill bg-accent">{{ $all->count() }} apps</span>
         </div>
 
-        <ul class="nav os-pills justify-content-center flex-wrap mb-4">
-            @foreach(['popular' => 'Popular', 'updated' => 'Updated', 'recent' => 'Recently Added'] as $key => $label)
-                <li class="nav-item">
-                    <a href="{{ route('applications.index', array_filter(['sort' => $key, 'search' => request('search'), 'category' => request('category')])) }}"
-                       class="{{ $pill(request('sort', 'popular') === $key) }}">{{ $label }}</a>
-                </li>
-            @endforeach
+        <ul class="nav os-pills justify-content-center flex-wrap mb-4" role="tablist">
+            <li class="nav-item"><button class="nav-link active" data-bs-toggle="pill" data-bs-target="#tab-popular" type="button">Popular</button></li>
+            <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-updated" type="button">Updated</button></li>
+            <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-recent" type="button">Recently Added</button></li>
         </ul>
 
-        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-4 g-4">
-            @forelse($applications as $app)
-                <div class="col">
-                    <a href="{{ route('applications.show', $app->slug) }}" class="app-card-link"
-                       aria-label="View details for {{ $app->name }}">
-                        <div class="card h-100 app-card p-2">
-                            <div class="card-body d-flex flex-column">
-                                <div class="d-flex align-items-center gap-3 mb-3">
-                                    @if($app->cover_image)
-                                        <img src="{{ asset('storage/'.$app->cover_image) }}" alt="{{ $app->name }}"
-                                             class="rounded-3 flex-shrink-0 object-fit-cover"
-                                             style="width:52px;height:52px;">
-                                    @else
-                                        <div class="os-icon-box tone-{{ $tone($app->category->name ?? '') }}">
-                                            <i class="bi bi-box"></i>
-                                        </div>
-                                    @endif
-                                    <div style="min-width:0;">
-                                        <h5 class="card-title mb-0 fw-bold text-truncate">{{ $app->name }}</h5>
-                                        <span class="os-tag mt-1 d-inline-block">{{ $app->category->name ?? 'Other' }}</span>
-                                    </div>
-                                </div>
-                                <p class="card-text small flex-grow-1 mb-3">{{ $app->short_description }}</p>
-                                <div class="d-flex justify-content-between align-items-center pt-3 card-footer-line mt-auto">
-                                    <span class="small text-muted-custom">
-                                        <i class="bi bi-download me-1"></i>{{ number_format($app->downloads_count) }}
-                                    </span>
-                                    <span class="small text-accent fw-semibold">Open <i class="bi bi-arrow-right ms-1"></i></span>
+        <div class="tab-content">
+            @foreach(['popular' => $popular, 'updated' => $updated, 'recent' => $recent] as $key => $list)
+                <div class="tab-pane fade {{ $key === 'popular' ? 'show active' : '' }}" id="tab-{{ $key }}">
+                    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-4 g-4">
+                        @forelse($list as $app)
+                            @include('applications._card', ['app' => $app, 'tone' => $tone])
+                        @empty
+                            <div class="col-12">
+                                <div class="text-center py-5 empty-state">
+                                    <i class="bi bi-inbox fs-1 d-block mb-3"></i>
+                                    <p class="mb-0">No apps in this list yet.</p>
                                 </div>
                             </div>
-                        </div>
-                    </a>
-                </div>
-            @empty
-                <div class="col-12">
-                    <div class="text-center py-5 empty-state">
-                        <i class="bi bi-search fs-1 d-block mb-3"></i>
-                        <p class="mb-0">No apps match your search.</p>
-                        <a href="{{ route('applications.index') }}" class="btn btn-outline-accent btn-sm mt-3">View all apps</a>
+                        @endforelse
                     </div>
                 </div>
-            @endforelse
-        </div>
-
-        <div class="d-flex justify-content-center mt-5">
-            {{ $applications->links('pagination::bootstrap-5') }}
+            @endforeach
         </div>
     </section>
 </x-store-layout>
