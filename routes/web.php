@@ -117,16 +117,23 @@ Route::middleware(['auth', 'role:user'])
     });
 
 // ==========================================
-// AKSI USER (unduh, ulasan)
+// AKSI PENGGUNA TERAUTENTIKASI (unduh, ulasan)
 // ==========================================
 
-Route::middleware(['auth', 'role:user'])->group(function () {
+Route::middleware(['auth'])->group(function () {
 
     Route::get('/applications/{application:slug}/download', DownloadController::class)
         ->name('applications.download');
 
     Route::post('/applications/{application:slug}/review', [ReviewController::class, 'store'])
         ->name('applications.review');
+
+    Route::delete('/applications/{application:slug}/reviews/{review}', [ReviewController::class, 'destroy'])
+        ->name('applications.review.destroy');
+
+    Route::get('/applications/{application:slug}/review', function (\App\Models\Application $application) {
+        return redirect()->to(route('applications.show', $application->slug) . '#reviews');
+    });
 });
 // ==========================================
 // AUTHENTICATION

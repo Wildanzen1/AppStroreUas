@@ -26,8 +26,6 @@ class DashboardController extends Controller
             'applications' => $applications,
             'totalUsers' => User::where('role', 'user')->count(),
             'totalApplications' => Application::count(),
-            'publishedApplications' => Application::where('status', 'published')->count(),
-            'draftApplications' => Application::where('status', 'draft')->count(),
             'totalCategories' => Category::count(),
             'totalDownloads' => Download::count(),
             'appRequests' => AppRequest::with('user')->latest()->get(),

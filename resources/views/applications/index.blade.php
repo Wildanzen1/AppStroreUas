@@ -20,13 +20,13 @@
         </div>
         <div class="carousel-inner">
             <div class="carousel-item active">
-                <a href="{{ route('applications.index') }}"><img src="{{ asset('img/Carousel/photocraft_carousel.png') }}" class="d-block w-100" alt="PixelCraft — vector graphics editor"></a>
+                <a href="{{ route('search') }}"><img src="{{ asset('img/Carousel/photocraft_carousel.png') }}" class="d-block w-100" alt="Open Store — Graphics & Design"></a>
             </div>
             <div class="carousel-item">
-                <a href="{{ route('applications.index') }}"><img src="{{ asset('img/Carousel/wordcraft_carousel.png') }}" class="d-block w-100" alt="NoteNest — Markdown notes"></a>
+                <a href="{{ route('search') }}"><img src="{{ asset('img/Carousel/wordcraft_carousel.png') }}" class="d-block w-100" alt="Open Store — Productivity"></a>
             </div>
             <div class="carousel-item">
-                <a href="{{ route('applications.index') }}"><img src="{{ asset('img/Carousel/spotube_carousel.png') }}" class="d-block w-100" alt="VeloPlayer — media player"></a>
+                <a href="{{ route('search') }}"><img src="{{ asset('img/Carousel/spotube_carousel.png') }}" class="d-block w-100" alt="Open Store — Multimedia"></a>
             </div>
         </div>
         <button class="carousel-control-prev" type="button" data-bs-target="#storeCarousel" data-bs-slide="prev">

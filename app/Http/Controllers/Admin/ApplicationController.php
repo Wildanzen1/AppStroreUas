@@ -70,9 +70,6 @@ class ApplicationController extends Controller
         if ($application->cover_image) {
             Storage::disk('public')->delete($application->cover_image);
         }
-        if ($application->file_path) {
-            Storage::disk('local')->delete($application->file_path);
-        }
 
         $application->delete();
 
@@ -110,7 +107,7 @@ class ApplicationController extends Controller
 
     private function handleUploads(Request $request, array $data, ?Application $app = null): array
     {
-        unset($data['cover_image'], $data['app_file'], $data['platforms'], $data['download_urls'], $data['screenshots']);
+        unset($data['cover_image'], $data['platforms'], $data['download_urls'], $data['screenshots']);
 
         if ($request->hasFile('cover_image')) {
             if ($app?->cover_image) {

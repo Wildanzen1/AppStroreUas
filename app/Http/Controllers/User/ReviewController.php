@@ -25,7 +25,20 @@ class ReviewController extends Controller
             $data
         );
 
-        return redirect()->route('applications.show', $application->slug)
+        return redirect()->to(route('applications.show', $application->slug) . '#reviews')
             ->with('success', 'Your review has been saved.');
+    }
+
+    public function destroy(Request $request, Application $application, Review $review)
+    {
+        abort_unless($review->application_id === $application->id, 404);
+
+        $user = $request->user();
+        abort_unless($review->user_id === $user->id || $user->isAdmin(), 403);
+
+        $review->delete();
+
+        return redirect()->to(route('applications.show', $application->slug) . '#reviews')
+            ->with('success', 'Review has been deleted.');
     }
 }

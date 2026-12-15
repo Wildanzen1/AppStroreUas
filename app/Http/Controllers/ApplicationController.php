@@ -13,7 +13,7 @@ class ApplicationController extends Controller
 {
     public function index()
     {
-        $all = Application::with('category')
+        $all = Application::with(['category', 'reviews'])
             ->where('status', 'published')
             ->get();
 
@@ -113,7 +113,7 @@ class ApplicationController extends Controller
     $user = auth()->user();
     $myReview = null;
 
-    if ($user && $user->role === 'user') {
+    if ($user) {
         $myReview = $application->reviews->firstWhere('user_id', $user->id);
     }
 

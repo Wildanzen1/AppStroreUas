@@ -21,11 +21,10 @@ class Application extends Model
         'features',
         'downloads',
         'screenshots',
-        'logo',
         'homepage',
         'source',
         'cover_image',
-        'file_path',
+        'status',
         'downloads_count',
     ];
 
@@ -42,11 +41,6 @@ class Application extends Model
     public function category(): BelongsTo
     {
         return $this->belongsTo(Category::class);
-    }
-
-    public function files(): HasMany
-    {
-        return $this->hasMany(ApplicationFile::class);
     }
 
     public function reviews(): HasMany

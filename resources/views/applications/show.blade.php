@@ -67,11 +67,17 @@
                         @php
                             $downloads = is_array($application->downloads) && count($application->downloads)
                                 ? $application->downloads
-                                : [['platform' => $application->platform, 'url' => route('applications.download', $application->slug)]];
+                                : [['platform' => $application->platform, 'url' => null]];
                         @endphp
                         @foreach($downloads as $item)
-                            <a href="{{ auth()->check() ? $item['url'] : route('login', ['redirect' => url()->full()]) }}"
-                               class="btn btn-sm btn-accent rounded-pill px-3" download>
+                            @php
+                                $downloadRoute = route('applications.download', [
+                                    'application' => $application->slug,
+                                    'platform' => $item['platform'],
+                                ]);
+                            @endphp
+                            <a href="{{ auth()->check() ? $downloadRoute : route('login', ['redirect' => url()->full()]) }}"
+                               class="btn btn-sm btn-accent rounded-pill px-3">
                                 <i class="bi bi-download me-1"></i>{{ $item['platform'] }}
                             </a>
                         @endforeach
@@ -202,12 +208,24 @@
                                 <span class="small text-muted-custom">Signed in as {{ auth()->user()->name }}</span>
                             </div>
 
-                            <label for="rating" class="form-label">Your rating</label>
-                            <select id="rating" name="rating" class="form-control mb-3 @error('rating') is-invalid @enderror" required>
-                                @for($i = 5; $i >= 1; $i--)
-                                    <option value="{{ $i }}" @selected(old('rating', $myReview->rating ?? 5) == $i)>{{ $i }} stars</option>
-                                @endfor
-                            </select>
+                            @php($selectedRating = (int) old('rating', $myReview->rating ?? 5))
+                            <label class="form-label d-block">Your rating</label>
+                            <input type="hidden" id="rating-input" name="rating" value="{{ $selectedRating }}">
+                            <div class="d-flex align-items-center gap-2 mb-3">
+                                <div class="rating-picker" id="rating-picker" role="radiogroup" aria-label="Choose star rating">
+                                    @for($i = 1; $i <= 5; $i++)
+                                        <button type="button"
+                                                class="{{ $i <= $selectedRating ? 'active' : '' }}"
+                                                data-value="{{ $i }}"
+                                                aria-label="{{ $i }} {{ $i === 1 ? 'star' : 'stars' }}"
+                                                aria-checked="{{ $i === $selectedRating ? 'true' : 'false' }}"
+                                                role="radio">
+                                            <i class="bi {{ $i <= $selectedRating ? 'bi-star-fill' : 'bi-star' }}"></i>
+                                        </button>
+                                    @endfor
+                                </div>
+                                <span class="small text-muted-custom fw-semibold" id="rating-label">{{ $selectedRating }}/5</span>
+                            </div>
                             @error('rating') <div class="invalid-feedback d-block mb-2">{{ $message }}</div> @enderror
 
                             <label for="comment" class="form-label">Comment</label>
@@ -227,12 +245,25 @@
                             <div class="review-item d-flex gap-3 py-3">
                                 <div class="review-avatar">{{ strtoupper(substr($review->user->name ?? 'U', 0, 1)) }}</div>
                                 <div class="flex-grow-1">
-                                    <div class="d-flex flex-wrap justify-content-between gap-2">
+                                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
                                         <strong class="small">{{ $review->user->name ?? 'User' }}</strong>
-                                        <span class="review-stars">
-                                            @for($i = 1; $i <= 5; $i++)<i class="bi bi-star{{ $i <= $review->rating ? '-fill' : '' }}"></i>@endfor
-                                            <span class="ms-1 small fw-semibold text-accent">{{ number_format($review->rating, 1) }}/5</span>
-                                        </span>
+                                        <div class="d-flex align-items-center gap-2">
+                                            <span class="review-stars">
+                                                @for($i = 1; $i <= 5; $i++)<i class="bi bi-star{{ $i <= $review->rating ? '-fill' : '' }}"></i>@endfor
+                                                <span class="ms-1 small fw-semibold text-accent">{{ number_format($review->rating, 1) }}/5</span>
+                                            </span>
+                                            @if(auth()->id() === $review->user_id || auth()->user()->isAdmin())
+                                                <form method="POST"
+                                                      action="{{ route('applications.review.destroy', [$application->slug, $review->id]) }}"
+                                                      onsubmit="return confirm('Delete this review?');">
+                                                    @csrf
+                                                    @method('DELETE')
+                                                    <button type="submit" class="btn btn-sm btn-link text-danger p-0" title="Delete review" aria-label="Delete review">
+                                                        <i class="bi bi-trash"></i>
+                                                    </button>
+                                                </form>
+                                            @endif
+                                        </div>
                                     </div>
                                     <div class="review-date mb-2">{{ $review->created_at->translatedFormat('d F Y') }}</div>
                                     <p class="small text-muted-custom mb-0">{{ $review->comment }}</p>
@@ -287,4 +318,41 @@
             </div>
         </section>
     </div>
+
+    <script>
+        (function () {
+            const picker = document.getElementById('rating-picker');
+            const input = document.getElementById('rating-input');
+            const label = document.getElementById('rating-label');
+            if (!picker || !input) return;
+
+            const buttons = [...picker.querySelectorAll('button[data-value]')];
+            let current = Number(input.value) || 5;
+
+            function paint(val) {
+                buttons.forEach((btn) => {
+                    const n = Number(btn.dataset.value);
+                    const on = n <= val;
+                    btn.classList.toggle('active', on);
+                    btn.setAttribute('aria-checked', n === current ? 'true' : 'false');
+                    const icon = btn.querySelector('i');
+                    if (icon) icon.className = 'bi ' + (on ? 'bi-star-fill' : 'bi-star');
+                });
+                if (label) label.textContent = val + '/5';
+            }
+
+            buttons.forEach((btn) => {
+                const val = Number(btn.dataset.value);
+                btn.addEventListener('mouseenter', () => paint(val));
+                btn.addEventListener('click', () => {
+                    current = val;
+                    input.value = String(val);
+                    paint(current);
+                });
+            });
+
+            picker.addEventListener('mouseleave', () => paint(current));
+            paint(current);
+        })();
+    </script>
 </x-store-layout>

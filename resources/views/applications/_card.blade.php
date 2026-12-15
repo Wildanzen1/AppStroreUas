@@ -18,9 +18,13 @@
                 </div>
                 <p class="card-text small flex-grow-1 mb-3">{{ $app->short_description }}</p>
                 <div class="d-flex justify-content-between align-items-center pt-3 card-footer-line mt-auto">
-                    <span class="small text-muted-custom">
-                        <i class="bi bi-download me-1"></i>{{ number_format($app->downloads_count) }}
-                    </span>
+                    <div class="d-flex align-items-center gap-3 small text-muted-custom">
+                        <span><i class="bi bi-download me-1"></i>{{ number_format($app->downloads_count) }}</span>
+                        @php($avgRating = $app->relationLoaded('reviews') ? $app->reviews->avg('rating') : null)
+                        @if($avgRating)
+                            <span class="os-rating"><i class="bi bi-star-fill me-1"></i>{{ number_format($avgRating, 1) }}</span>
+                        @endif
+                    </div>
                     <span class="small text-accent fw-semibold">Open <i class="bi bi-arrow-right ms-1"></i></span>
                 </div>
             </div>

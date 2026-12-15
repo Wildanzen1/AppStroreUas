@@ -55,6 +55,29 @@
 
     <main class="flex-grow-1">{{ $slot }}</main>
 
+    <footer class="os-footer mt-auto">
+        <div class="container py-4">
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-center gap-3">
+                <div class="d-flex align-items-center gap-2">
+                    <img src="{{ asset('img/logo_1.svg') }}" alt="Open Store" style="height:24px;width:auto;">
+                    <span class="text-muted-custom small">• Free &amp; Open-Source App Catalog</span>
+                </div>
+                <div class="d-flex flex-wrap align-items-center gap-3 small">
+                    <a href="{{ route('applications.index') }}" class="os-footer-link">Explore</a>
+                    <a href="{{ route('search') }}" class="os-footer-link">Search</a>
+                    @auth
+                        <a href="{{ route('dashboard') }}" class="os-footer-link">Dashboard</a>
+                    @else
+                        <a href="{{ route('login') }}" class="os-footer-link">Sign in</a>
+                    @endauth
+                </div>
+                <div class="text-muted-custom small">
+                    &copy; {{ date('Y') }} Open Store &middot; UAS PBP
+                </div>
+            </div>
+        </div>
+    </footer>
+
     <x-ai-chat-widget />
 
     <script src="{{ asset('js/bootstrap.bundle.min.js') }}"></script>

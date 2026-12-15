@@ -651,3 +651,17 @@ body {
     height: min(520px, calc(100vh - 5.5rem));
   }
 }
+
+/* ---------- Footer ---------- */
+.os-footer {
+  background: var(--os-surface);
+  border-top: 1px solid var(--os-border);
+}
+.os-footer-link {
+  color: var(--os-muted);
+  text-decoration: none;
+  transition: color .15s ease;
+}
+.os-footer-link:hover {
+  color: var(--os-accent);
+}

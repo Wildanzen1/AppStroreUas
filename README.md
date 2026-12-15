@@ -11,17 +11,18 @@ Open Store adalah marketplace aplikasi gratis. Pengguna dapat menjelajahi aplika
 1. **Autentikasi** — login dan register (Laravel Breeze), dengan role `user` dan `admin`.
 2. **Katalog aplikasi** — carousel, tab Popular / Updated / Recently Added yang diatur admin, kartu aplikasi dengan link ke detail.
 3. **Pencarian & auto suggest** — pencarian berdasarkan nama, filter kategori dan platform (Windows, Linux, Android, macOS), dropdown saran saat mengetik.
-4. **Detail aplikasi** — logo, deskripsi, fitur utama, screenshot, link project, daftar download per platform, rating bintang GitHub yang diambil dari API GitHub (cache 1 jam), serta ulasan dengan rating dan komentar (harus login).
-5. **Dashboard user** — profil (username dapat diubah, email hanya ditampilkan) dan permintaan aplikasi beserta statusnya.
-6. **Dashboard admin** — statistik, kelola aplikasi (tambah/edit/hapus dengan upload logo & screenshot), kelola kategori, kelola permintaan aplikasi (Approve/Reject/Reopen), dan pengaturan featured apps.
-7. **Keamanan** — middleware role, CSRF, validasi upload, hash password, dan proteksi transisi status request.
+4. **Detail aplikasi** — logo, deskripsi, fitur utama, screenshot, link project, daftar download per platform (dengan pencatatan jumlah unduhan otomatis), rating bintang GitHub dari API GitHub (cache 1 jam), serta ulasan interaktif (buat, ubah, dan hapus rating/komentar).
+5. **Open Store AI Assistant** — widget chat mengambang (floating) di pojok kanan bawah berbasis database lokal (gratis, offline, tanpa API key) yang mendukung pencarian pintar/sinonim Bahasa Indonesia & Inggris, perbandingan aplikasi, konteks halaman aktif, dan rekomendasi kartu aplikasi yang bisa langsung diklik.
+6. **Dashboard user** — profil (username dapat diubah, email hanya ditampilkan) dan permintaan aplikasi beserta statusnya.
+7. **Dashboard admin** — statistik real-time, kelola aplikasi (tambah/edit/hapus dengan upload logo & screenshot), kelola kategori, kelola permintaan aplikasi (Approve/Reject/Reopen), moderasi ulasan, dan pengaturan featured apps.
+8. **Keamanan & Deployment** — middleware role, CSRF, validasi upload, hash password, proteksi transisi status request, trusted proxy HTTPS, dan skrip `start-public.bat` untuk demo publik cepat via Cloudflare Tunnel.
 
 ## Teknologi
 
 - **Frontend:** HTML, CSS, Bootstrap 5, Bootstrap Icons
 - **Backend:** PHP 8.3+, Laravel 13
-- **Database:** SQLite (file `database/database.sqlite`)
-- **Lainnya:** GitHub REST API untuk rating bintang, Laravel Breeze untuk autentikasi
+- **Database:** MySQL (Laragon) atau SQLite (`database/database.sqlite`)
+- **Lainnya:** GitHub REST API untuk rating bintang, Laravel Breeze untuk autentikasi, PHPUnit untuk pengujian otomatis
 
 ## Cara Menjalankan
 
@@ -101,9 +102,15 @@ AppStroreUas/
 └── README.md
 ```
 
+## Pengujian Otomatis
+
+```bash
+php artisan test
+```
+
 ## Kontributor
 
-
+- Wildanzen1 (dan tim UAS PBP — silakan lengkapi nama & NIM anggota kelompok di sini)
 
 ## Lisensi
 
