@@ -55,7 +55,10 @@
 
     <main class="flex-grow-1">{{ $slot }}</main>
 
+    <x-ai-chat-widget />
+
     <script src="{{ asset('js/bootstrap.bundle.min.js') }}"></script>
     <script src="{{ asset('js/suggest.js') }}"></script>
+    <script src="{{ asset('js/assistant.js') }}"></script>
 </body>
 </html>

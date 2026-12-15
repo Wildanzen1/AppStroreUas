@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 
+use App\Http\Controllers\AiAssistantController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ApplicationController;
 use App\Http\Controllers\User\DownloadController;
@@ -39,6 +40,10 @@ Route::get('/applications/{application:slug}', [
 
 Route::get('/search', [ApplicationController::class, 'search'])->name('search');
 Route::get('/search/suggest', [ApplicationController::class, 'suggest'])->name('search.suggest');
+
+Route::post('/assistant/chat', [AiAssistantController::class, 'chat'])
+    ->middleware('throttle:60,1')
+    ->name('assistant.chat');
 
 
 // ==========================================
