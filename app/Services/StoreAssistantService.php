@@ -553,23 +553,14 @@ class StoreAssistantService
         $categoryName = $app->category->name ?? 'Other';
 
         if (preg_match('/\b(download|unduh|install|instal)\b/u', $lower)) {
-            if ($lang === 'en') {
-                $reply = $user
-                    ? "You can download **{$app->name}** (v{$app->version} for {$app->platform}) directly using the Download button on this page."
-                    : "To download **{$app->name}** (v{$app->version}), please sign in or create a free account first, then click the Download button on this page.";
-            } else {
-                $reply = $user
-                    ? "Kamu bisa langsung mengunduh **{$app->name}** (v{$app->version} untuk {$app->platform}) lewat tombol Download di halaman ini."
-                    : "Untuk mengunduh **{$app->name}** (v{$app->version}), silakan login atau daftar akun gratis terlebih dahulu, lalu klik tombol Download di halaman ini.";
-            }
+            $reply = $lang === 'en'
+                ? "You can download **{$app->name}** (v{$app->version} for {$app->platform}) directly using the **Download** button on this page — no login required!"
+                : "Kamu bisa langsung mengunduh **{$app->name}** (v{$app->version} untuk {$app->platform}) lewat tombol **Download** di halaman ini — tanpa perlu login!";
 
             return [
                 'reply' => $reply,
                 'apps' => [$this->formatAppCard($app)],
-                'links' => $user ? [] : [
-                    ['label' => $lang === 'en' ? 'Sign in' : 'Masuk / Login', 'url' => route('login')],
-                    ['label' => $lang === 'en' ? 'Sign up' : 'Daftar Akun', 'url' => route('register')],
-                ],
+                'links' => [],
                 'suggestions' => $lang === 'en'
                     ? ['Apps similar to ' . $app->name, 'How to leave a review?']
                     : ['Aplikasi mirip ' . $app->name, 'Cara memberi ulasan'],
@@ -925,23 +916,23 @@ class StoreAssistantService
     private function replyDownloadGuide(string $lang, ?User $user): array
     {
         if ($lang === 'en') {
-            $reply = "All apps on Open Store are **free & open-source**. To download an app:\n"
-                . "1. Sign in with a user account (or register for free).\n"
-                . "2. Open the app detail page you want.\n"
-                . "3. Click the **Download** button — your downloaded apps are also saved in **My Dashboard**.";
+            $reply = "All apps on Open Store are **free & open-source**, and you can download them **without logging in**:\n"
+                . "1. Open the app detail page you want.\n"
+                . "2. Click the **Download** button for your platform (Windows, Linux, Android, macOS).\n"
+                . "3. Login is only needed if you want to post a **rating/review** or submit an **App Request**.";
         } else {
-            $reply = "Semua aplikasi di Open Store **gratis & open-source**. Cara mengunduh:\n"
-                . "1. Masuk menggunakan akun pengguna (atau daftar gratis jika belum punya).\n"
-                . "2. Buka halaman detail aplikasi yang diinginkan.\n"
-                . "3. Klik tombol **Download** — riwayat unduhan akan tersimpan di **My Dashboard**.";
+            $reply = "Semua aplikasi di Open Store **gratis & open-source** dan bisa langsung diunduh **tanpa perlu login**:\n"
+                . "1. Buka halaman detail aplikasi yang kamu inginkan.\n"
+                . "2. Klik tombol **Download** sesuai platform (Windows, Linux, Android, macOS).\n"
+                . "3. Login hanya diperlukan jika kamu ingin memberi **rating/ulasan** atau mengajukan **Request Aplikasi**.";
         }
 
-        $links = $user
-            ? [['label' => $lang === 'en' ? 'Go to My Dashboard' : 'Buka Dashboard Saya', 'url' => route('dashboard')]]
-            : [
-                ['label' => $lang === 'en' ? 'Sign in' : 'Masuk / Login', 'url' => route('login')],
-                ['label' => $lang === 'en' ? 'Sign up' : 'Daftar Akun', 'url' => route('register')],
-            ];
+        $links = [
+            ['label' => $lang === 'en' ? 'Explore apps' : 'Jelajahi aplikasi', 'url' => route('applications.index')],
+        ];
+        if (! $user) {
+            $links[] = ['label' => $lang === 'en' ? 'Sign in to rate' : 'Login untuk Rating', 'url' => route('login')];
+        }
 
         return [
             'reply' => $reply,

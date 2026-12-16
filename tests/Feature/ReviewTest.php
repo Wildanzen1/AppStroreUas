@@ -170,4 +170,49 @@ class ReviewTest extends TestCase
             'application_id' => $app->id,
         ]);
     }
+
+    public function test_guest_can_download_without_login_and_increments_downloads_count(): void
+    {
+        $app = $this->createPublishedApp();
+        $app->update([
+            'downloads' => [
+                ['platform' => 'Windows', 'url' => 'https://example.com/refine-win.exe'],
+            ],
+        ]);
+
+        $this->get(route('applications.download', ['application' => $app->slug, 'platform' => 'Windows']))
+            ->assertRedirect('https://example.com/refine-win.exe');
+
+        $this->assertSame(1, $app->fresh()->downloads_count);
+        $this->assertDatabaseCount('downloads', 0);
+    }
+
+    public function test_user_dashboard_displays_rating_history_and_allows_deletion(): void
+    {
+        $app = $this->createPublishedApp();
+        $user = User::factory()->create(['role' => 'user']);
+
+        $review = Review::create([
+            'user_id' => $user->id,
+            'application_id' => $app->id,
+            'rating' => 5,
+            'comment' => 'Keren banget aplikasinya!',
+        ]);
+
+        $this->actingAs($user)
+            ->get(route('user.dashboard'))
+            ->assertOk()
+            ->assertSeeText('My rating history')
+            ->assertSeeText($app->name)
+            ->assertSeeText('Keren banget aplikasinya!')
+            ->assertSeeText('5.0/5');
+
+        $this->actingAs($user)
+            ->delete(route('applications.review.destroy', [$app->slug, $review->id]), [
+                'from' => 'dashboard',
+            ])
+            ->assertRedirect(route('user.dashboard'));
+
+        $this->assertDatabaseMissing('reviews', ['id' => $review->id]);
+    }
 }

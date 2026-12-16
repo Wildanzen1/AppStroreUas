@@ -41,6 +41,9 @@ Route::get('/applications/{application:slug}', [
     'show'
 ])->name('applications.show');
 
+Route::get('/applications/{application:slug}/download', DownloadController::class)
+    ->name('applications.download');
+
 Route::get('/search', [ApplicationController::class, 'search'])->name('search');
 Route::get('/search/suggest', [ApplicationController::class, 'suggest'])->name('search.suggest');
 
@@ -117,13 +120,10 @@ Route::middleware(['auth', 'role:user'])
     });
 
 // ==========================================
-// AKSI PENGGUNA TERAUTENTIKASI (unduh, ulasan)
+// AKSI PENGGUNA TERAUTENTIKASI (ulasan/rating)
 // ==========================================
 
 Route::middleware(['auth'])->group(function () {
-
-    Route::get('/applications/{application:slug}/download', DownloadController::class)
-        ->name('applications.download');
 
     Route::post('/applications/{application:slug}/review', [ReviewController::class, 'store'])
         ->name('applications.review');

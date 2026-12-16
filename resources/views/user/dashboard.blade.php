@@ -4,9 +4,14 @@
             <div class="alert alert-success border-0">{{ session('success') }}</div>
         @endif
 
-        <div class="mb-4">
-            <h1 class="section-title fs-2 mb-1">My dashboard</h1>
-            <p class="text-muted-custom small mb-0">Manage your profile and app requests.</p>
+        <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+            <div>
+                <h1 class="section-title fs-2 mb-1">My dashboard</h1>
+                <p class="text-muted-custom small mb-0">Manage your profile, rating history, and app requests.</p>
+            </div>
+            <a href="{{ route('applications.index') }}" class="btn btn-sm btn-outline-accent rounded-pill px-3">
+                <i class="bi bi-grid me-1"></i>Explore apps
+            </a>
         </div>
 
         <section>
@@ -39,6 +44,67 @@
                     </div>
                     <div class="col-12"><button type="submit" class="btn btn-accent rounded-pill px-4">Save profile</button></div>
                 </form>
+            </div>
+        </section>
+
+        <section class="mt-5">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <h2 class="section-title fs-4 mb-0">My rating history</h2>
+                <span class="badge rounded-pill bg-accent">{{ $reviews->count() }} {{ $reviews->count() === 1 ? 'review' : 'reviews' }}</span>
+            </div>
+            <div class="card os-card p-4">
+                <div class="scroll-box">
+                    @forelse($reviews as $review)
+                        @php($app = $review->application)
+                        @if($app)
+                            <div class="review-item d-flex flex-wrap justify-content-between align-items-start gap-3 py-3">
+                                <div class="d-flex align-items-start gap-3 flex-grow-1" style="min-width:220px;">
+                                    <a href="{{ route('applications.show', $app->slug) }}#reviews" class="flex-shrink-0 text-decoration-none">
+                                        @if($app->cover_image)
+                                            <img src="{{ asset('storage/'.$app->cover_image) }}" alt="{{ $app->name }}"
+                                                 class="rounded-3 object-fit-cover" style="width:44px;height:44px;">
+                                        @else
+                                            <div class="os-icon-box tone-teal" style="width:44px;height:44px;font-size:1.15rem;">
+                                                <i class="bi bi-box"></i>
+                                            </div>
+                                        @endif
+                                    </a>
+                                    <div class="flex-grow-1" style="min-width:0;">
+                                        <div class="d-flex flex-wrap align-items-center gap-2">
+                                            <a href="{{ route('applications.show', $app->slug) }}#reviews"
+                                               class="fw-bold small text-white text-decoration-none">{{ $app->name }}</a>
+                                            <span class="os-tag">{{ $app->category->name ?? 'Other' }}</span>
+                                        </div>
+                                        <div class="d-flex flex-wrap align-items-center gap-2 mt-1">
+                                            <span class="review-stars">
+                                                @for($i = 1; $i <= 5; $i++)<i class="bi bi-star{{ $i <= $review->rating ? '-fill' : '' }}"></i>@endfor
+                                                <span class="ms-1 small fw-semibold text-accent">{{ number_format($review->rating, 1) }}/5</span>
+                                            </span>
+                                            <span class="review-date">&middot; {{ $review->updated_at->translatedFormat('d F Y') }}</span>
+                                        </div>
+                                        <p class="small text-muted-custom mt-2 mb-0">{{ $review->comment }}</p>
+                                    </div>
+                                </div>
+                                <div class="d-flex align-items-center gap-2 flex-shrink-0">
+                                    <a href="{{ route('applications.show', $app->slug) }}#reviews"
+                                       class="btn btn-sm btn-outline-accent rounded-pill px-3">Edit</a>
+                                    <form method="POST"
+                                          action="{{ route('applications.review.destroy', [$app->slug, $review->id]) }}"
+                                          onsubmit="return confirm('Delete this review?');">
+                                        @csrf
+                                        @method('DELETE')
+                                        <input type="hidden" name="from" value="dashboard">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill px-3">Delete</button>
+                                    </form>
+                                </div>
+                            </div>
+                        @endif
+                    @empty
+                        <p class="text-muted-custom small mb-0">
+                            No ratings yet. <a href="{{ route('applications.index') }}" class="text-accent">Explore apps</a> to leave your first review!
+                        </p>
+                    @endforelse
+                </div>
             </div>
         </section>
 

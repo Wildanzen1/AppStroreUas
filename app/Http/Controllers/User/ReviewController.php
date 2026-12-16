@@ -38,6 +38,11 @@ class ReviewController extends Controller
 
         $review->delete();
 
+        if ($request->input('from') === 'dashboard') {
+            return redirect()->route('user.dashboard')
+                ->with('success', 'Review has been deleted.');
+        }
+
         return redirect()->to(route('applications.show', $application->slug) . '#reviews')
             ->with('success', 'Review has been deleted.');
     }

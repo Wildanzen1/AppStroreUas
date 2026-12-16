@@ -24,6 +24,17 @@
             </button>
 
             <div class="collapse navbar-collapse" id="navbarMain">
+                <ul class="navbar-nav me-lg-3 mt-2 mt-lg-0">
+                    <li class="nav-item">
+                        <a class="nav-link {{ request()->routeIs('applications.*') ? 'active fw-semibold' : '' }}"
+                           href="{{ route('applications.index') }}">Apps</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {{ request()->routeIs('search') ? 'active fw-semibold' : '' }}"
+                           href="{{ route('search') }}">Browse</a>
+                    </li>
+                </ul>
+
                 @unless(request()->routeIs('search'))
                     <form class="mx-auto my-2 my-lg-0 position-relative" id="global-search-form" style="width:100%;max-width:500px;"
                           role="search" action="{{ route('search') }}" method="GET">

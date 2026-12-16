@@ -19,6 +19,11 @@ class DashboardController extends Controller
 
         $appRequests = $user->appRequests()->latest()->get();
 
-        return view('user.dashboard', compact('downloads', 'appRequests'));
+        $reviews = $user->reviews()
+            ->with('application.category')
+            ->latest('updated_at')
+            ->get();
+
+        return view('user.dashboard', compact('downloads', 'appRequests', 'reviews'));
     }
 }

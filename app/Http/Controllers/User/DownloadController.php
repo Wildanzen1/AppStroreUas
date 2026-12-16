@@ -54,10 +54,12 @@ class DownloadController extends Controller
 
     private function recordDownload(Request $request, Application $application): void
     {
-        Download::firstOrCreate([
-            'user_id' => $request->user()->id,
-            'application_id' => $application->id,
-        ]);
+        if ($request->user()) {
+            Download::firstOrCreate([
+                'user_id' => $request->user()->id,
+                'application_id' => $application->id,
+            ]);
+        }
 
         $application->increment('downloads_count');
     }

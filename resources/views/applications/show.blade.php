@@ -76,7 +76,7 @@
                                     'platform' => $item['platform'],
                                 ]);
                             @endphp
-                            <a href="{{ auth()->check() ? $downloadRoute : route('login', ['redirect' => url()->full()]) }}"
+                            <a href="{{ $downloadRoute }}"
                                class="btn btn-sm btn-accent rounded-pill px-3">
                                 <i class="bi bi-download me-1"></i>{{ $item['platform'] }}
                             </a>
